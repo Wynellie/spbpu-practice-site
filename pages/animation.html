@@ -6,8 +6,9 @@
     <title>Анимация — Учёба в Политехе</title>
     <link rel="stylesheet" href="../css/style.css" />
     <link rel="stylesheet" href="../css/animation.css" />
+    <script src="../js/site.js" defer></script>
   </head>
-  <body>
+  <body id="top">
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="../index.html">
@@ -17,7 +18,8 @@
             <small>Сайт студента</small>
           </span>
         </a>
-        <nav aria-label="Основное меню">
+        <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Меню" hidden>☰</button>
+        <nav id="site-nav" aria-label="Основное меню">
           <ul class="menu">
             <li><a href="../index.html">Главная</a></li>
             <li><a href="journal.html">Об учёбе</a></li>
@@ -64,5 +66,6 @@
         </div>
       </div>
     </footer>
+    <a class="back-top" href="#top" hidden>↑ Наверх</a>
   </body>
 </html>
