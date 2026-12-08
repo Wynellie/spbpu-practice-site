@@ -38,10 +38,6 @@ const towerScore = (function () {
     return [...best].map(([key, points]) => key + ":" + points).join(",");
   }
 
-  function scoreHash() {
-    return best.size ? "#score=" + serializedScores() : "";
-  }
-
   function showLeaderboard(total) {
     const rows = [
       { name: "Попов Григорий (автор)", points: 742 },
@@ -66,9 +62,6 @@ const towerScore = (function () {
   function refresh() {
     const total = [...best.values()].reduce((sum, points) => sum + points, 0);
     totalLine.textContent = "Общий счёт: " + total + " / 900";
-    const hash = scoreHash();
-    if (hash && location.hash !== hash) window.history.replaceState(window.history.state, "", hash);
-    for (const link of nav.querySelectorAll("a")) link.hash = hash;
     try { localStorage.setItem(scoreKey, serializedScores()); } catch {}
     if (standing) showLeaderboard(total);
   }
@@ -127,7 +120,7 @@ const towerScore = (function () {
     next.textContent = buttonText;
     next.onclick = function () {
       scoreDialog.close();
-      location.href = page + scoreHash();
+      location.href = page;
     };
     scoreDialog.show();
     for (const child of gameSection.children) {
@@ -152,7 +145,12 @@ const towerScore = (function () {
   }
 
   try { readScores(localStorage.getItem(scoreKey)); } catch {}
-  if (location.hash.startsWith("#score=")) readScores(location.hash.slice(7));
+  if (location.hash.startsWith("#score=")) {
+    readScores(location.hash.slice(7));
+    const clean = new URL(location.href);
+    clean.hash = "";
+    window.history.replaceState(window.history.state, "", clean.href);
+  }
   window.addEventListener("pageshow", function () {
     try { readScores(localStorage.getItem(scoreKey)); } catch {}
     refresh();
