@@ -226,7 +226,7 @@ nextButton.onclick = function () {
 };
 
 document.addEventListener("keydown", function (event) {
-  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (towerScore.isOpen() || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   if (event.key === "ArrowLeft") {
     event.preventDefault();
     grow("left");

@@ -5,6 +5,7 @@ const towerScore = (function () {
   const nav = document.querySelector(".mode-nav");
   const totalLine = document.createElement("p");
   const standing = document.getElementById("score-leaderboard");
+  const gameSection = document.querySelector(".stack-round, .drop-game, .grow-game");
   const best = new Map();
   const gamePoints = new Map();
   const nextGames = {
@@ -14,6 +15,7 @@ const towerScore = (function () {
   };
   let scoreDialog;
   let countFrame = 0;
+  let covered = [];
 
   totalLine.className = "score-total";
   nav.after(totalLine);
@@ -76,16 +78,22 @@ const towerScore = (function () {
     dialog.className = "game-score-dialog";
     dialog.setAttribute("aria-labelledby", "game-score-title");
     dialog.innerHTML = `
-      <div class="score-bars" aria-hidden="true"><span></span><span></span><span></span></div>
-      <h2 id="game-score-title"></h2>
-      <p class="game-score-number"><span>0</span> / 300</p>
-      <p>Очки за три раунда</p>
-      <button type="button" class="score-continue" autofocus></button>
+      <div class="game-score-card">
+        <div class="score-bars" aria-hidden="true"><span></span><span></span><span></span></div>
+        <h2 id="game-score-title"></h2>
+        <p class="game-score-number"><span>0</span> / 300</p>
+        <p>Очки за три раунда</p>
+        <button type="button" class="score-continue" autofocus></button>
+      </div>
     `;
     dialog.addEventListener("close", function () {
-      if (!dialog.open) cancelAnimationFrame(countFrame);
+      if (dialog.open) return;
+      cancelAnimationFrame(countFrame);
+      for (const child of covered) child.inert = false;
+      covered = [];
     });
-    document.body.appendChild(dialog);
+    gameSection.classList.add("game-score-host");
+    gameSection.appendChild(dialog);
     return dialog;
   }
 
@@ -109,8 +117,8 @@ const towerScore = (function () {
   }
 
   function transition(mode) {
+    if (!gameSection || isOpen()) return;
     if (!scoreDialog) scoreDialog = makeDialog();
-    if (scoreDialog.open) return;
     const [title, buttonText, page] = nextGames[mode];
     let total = 0;
     for (let i = 0; i < 3; i++) total += gamePoints.get(roundKey(mode, i)) || 0;
@@ -121,8 +129,17 @@ const towerScore = (function () {
       scoreDialog.close();
       location.href = page + scoreHash();
     };
-    scoreDialog.showModal();
+    scoreDialog.show();
+    for (const child of gameSection.children) {
+      if (child === scoreDialog || child.inert) continue;
+      covered.push(child);
+      child.inert = true;
+    }
     animateTotal(scoreDialog.querySelector(".game-score-number span"), total);
+  }
+
+  function isOpen() {
+    return Boolean(scoreDialog?.open);
   }
 
   function finish(mode, round, points) {
@@ -140,7 +157,13 @@ const towerScore = (function () {
     try { readScores(localStorage.getItem(scoreKey)); } catch {}
     refresh();
   });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && isOpen()) {
+      event.preventDefault();
+      scoreDialog.close();
+    }
+  });
   refresh();
 
-  return { finish, transition };
+  return { finish, transition, isOpen };
 })();
