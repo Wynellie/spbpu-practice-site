@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Словопад — Башня-болтушка</title>
+  <link rel="stylesheet" href="css/modes.css">
+  <link rel="stylesheet" href="css/drop.css">
+  <script src="js/score.js" defer></script>
+  <script src="js/drop.js" defer></script>
+</head>
+<body>
+  <main class="container">
+    <header class="page-heading">
+      <h1>Башня-болтушка</h1>
+      <p>Попов Григорий</p>
+    </header>
+    <nav class="mode-nav" aria-label="Уровни игры">
+      <a href="index.html">1. Поймай строку</a>
+      <a href="drop.html" aria-current="page">2. Словопад</a>
+      <a href="grow.html">3. Построй ярус</a>
+      <a href="scores.html">Итоги</a>
+    </nav>
+
+    <section class="drop-game" aria-labelledby="drop-title">
+      <h2 id="drop-title">Словопад</h2>
+      <p>Перетащи выделенное слово на башню. За широкий ярус больше очков, но он должен быть уже нижнего.</p>
+      <p id="drop-sentence" class="drop-sentence"></p>
+      <div class="drop-layout">
+        <div>
+          <h3>Падающие слова</h3>
+          <div id="drop-rain" class="drop-rain" aria-label="Падающие слова"></div>
+        </div>
+        <div>
+          <h3>Башня</h3>
+          <div id="drop-tower" class="drop-tower">
+            <ul id="drop-stack" class="drop-stack" aria-label="Поставленные слова"></ul>
+            <button type="button" id="drop-target" class="drop-target">Поставить сюда</button>
+          </div>
+        </div>
+      </div>
+      <p id="drop-score" class="drop-score"></p>
+      <p id="drop-status" class="drop-status" role="status"></p>
+      <div class="drop-controls">
+        <button type="button" id="drop-reset">Заново</button>
+        <button type="button" id="drop-next">Следующий раунд</button>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer container">Курсовая работа · СПбПУ <a href="../labs.html">Все лабораторные работы</a></footer>
+</body>
+</html>

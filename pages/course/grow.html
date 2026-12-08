@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Построй ярус — Башня-болтушка</title>
+  <link rel="stylesheet" href="css/modes.css">
+  <link rel="stylesheet" href="css/grow.css">
+  <script src="js/score.js" defer></script>
+  <script src="js/grow.js" defer></script>
+</head>
+<body>
+  <main class="container">
+    <header class="page-heading">
+      <h1>Построй ярус</h1>
+      <p>Попов Григорий</p>
+    </header>
+
+    <nav class="mode-nav" aria-label="Режимы игры">
+      <a href="index.html">1. Поймай строку</a>
+      <a href="drop.html">2. Словопад</a>
+      <a href="grow.html" aria-current="page">3. Построй ярус</a>
+      <a href="scores.html">Итоги</a>
+    </nav>
+
+    <p>Расширяй блок влево и вправо, чтобы накрыть обе точки его ряда. Каждый новый ярус должен целиком помещаться на предыдущем и быть уже него. Запас клеток общий на всю башню.</p>
+
+    <section class="grow-game" aria-label="Построй ярус">
+      <div class="grow-info">
+        <p id="grow-plan"></p>
+        <p id="grow-stock"></p>
+      </div>
+      <p id="grow-sentence" class="grow-sentence"></p>
+      <div id="grow-board" class="grow-board"></div>
+
+      <p id="grow-status" class="grow-status" role="status"></p>
+      <div class="grow-actions">
+        <button id="grow-left" type="button">← Расти влево</button>
+        <button id="grow-right" type="button">Расти вправо →</button>
+        <button id="grow-place" class="grow-primary" type="button">Поставить</button>
+      </div>
+      <div class="grow-actions">
+        <button id="grow-undo" type="button">Отменить ход</button>
+        <button id="grow-reset" type="button">Заново</button>
+        <button id="grow-next" type="button">Следующий раунд</button>
+      </div>
+    </section>
+  </main>
+  <footer class="container site-footer">Курсовая работа · СПбПУ <a href="../labs.html">Все лабораторные работы</a></footer>
+</body>
+</html>

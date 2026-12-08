@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Итоги — Башня-болтушка</title>
+  <link rel="stylesheet" href="css/modes.css">
+  <script src="js/score.js" defer></script>
+</head>
+<body>
+  <main class="container">
+    <header class="page-heading">
+      <h1>Итоги</h1>
+      <p>Башня-болтушка</p>
+    </header>
+    <nav class="mode-nav" aria-label="Игры и итоги">
+      <a href="index.html">1. Поймай строку</a>
+      <a href="drop.html">2. Словопад</a>
+      <a href="grow.html">3. Построй ярус</a>
+      <a href="scores.html" aria-current="page">Итоги</a>
+    </nav>
+    <section class="score-standings" aria-labelledby="score-title">
+      <h2 id="score-title">Турнирная таблица</h2>
+      <p>Максимум за три игры — <strong>900 очков</strong>. В счёт идёт лучший результат каждого раунда.</p>
+      <p id="score-progress"></p>
+      <table class="score-table">
+        <thead><tr><th scope="col">Место</th><th scope="col">Игрок</th><th scope="col">Очки</th></tr></thead>
+        <tbody id="score-leaderboard"></tbody>
+      </table>
+      <dl class="score-breakdown">
+        <div><dt>Поймай строку</dt><dd id="score-stack"></dd></div>
+        <div><dt>Словопад</dt><dd id="score-drop"></dd></div>
+        <div><dt>Построй ярус</dt><dd id="score-grow"></dd></div>
+      </dl>
+    </section>
+  </main>
+  <footer class="container site-footer">Курсовая работа · СПбПУ <a href="../labs.html">Все лабораторные работы</a></footer>
+</body>
+</html>
