@@ -82,10 +82,6 @@ a {
   text-decoration: none;
 }
 
-.mode-nav a:last-child {
-  margin-left: auto;
-}
-
 .score-total {
   color: #555d60;
   font-size: 13px;
@@ -121,15 +117,24 @@ button:focus-visible {
 }
 
 .campaign-card {
-  padding-top: 5px;
+  max-width: 380px;
+  margin: 24px auto 28px;
+  padding: 18px 20px;
+  border: 1px solid #d5dad3;
+  border-radius: 4px;
+  background: #edf2eb;
 }
 
 .campaign-card form {
-  margin: 12px 0 12px;
+  margin-top: 18px;
 }
 
-.campaign-card > p {
-  max-width: 500px;
+#player-message {
+  margin: 0;
+}
+
+#player-message:not(:empty) {
+  margin-top: 8px;
 }
 
 #player-form label {
@@ -137,7 +142,40 @@ button:focus-visible {
   margin-bottom: 4px;
 }
 
-.player-actions,
+.player-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.player-actions button,
+.player-actions a {
+  padding: 7px 10px;
+  border: 1px solid #aeb8b3;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.player-actions button {
+  border-color: #3d584a;
+  background: #3d584a;
+  color: #fff;
+}
+
+.player-actions a {
+  background: #f5f7f3;
+  text-decoration: none;
+}
+
+.player-actions a:hover {
+  background: #e8eee7;
+}
+
+.player-actions .course-return {
+  margin-bottom: 0;
+  font-size: inherit;
+}
+
 .level-controls {
   display: flex;
   flex-wrap: wrap;
@@ -146,10 +184,10 @@ button:focus-visible {
 }
 
 .player-actions input {
-  width: min(100%, 220px);
-  padding: 5px 7px;
+  width: 100%;
+  padding: 7px 10px;
   border: 1px solid #aebdb6;
-  border-radius: 2px;
+  border-radius: 4px;
   color: inherit;
   font: inherit;
 }
@@ -194,8 +232,8 @@ button:focus-visible {
 }
 
 .game-score-card {
-  width: min(100%, 326px);
-  padding: 15px 16px;
+  width: min(100%, 295px);
+  padding: 16px;
   border: 1px solid #aeb8b3;
   border-radius: 4px;
   background: #fcfcfa;
@@ -208,20 +246,25 @@ button:focus-visible {
 }
 
 .game-score-card h2 {
-  margin: 0 0 9px;
+  margin: 0 0 12px;
   font-size: 17px;
 }
 
 .game-score-number {
-  margin: 0 0 6px;
-  color: #485153;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: #edf2eb;
+  color: #355746;
   font-variant-numeric: tabular-nums;
 }
 
 .game-score-number span {
-  color: #24292c;
   font-size: 21px;
-  font-weight: bold;
 }
 
 .game-score-note {
@@ -229,10 +272,14 @@ button:focus-visible {
   font-size: 14px;
 }
 
+.game-score-next {
+  margin: 5px 0 0;
+  color: #555d60;
+  font-size: 13px;
+}
+
 .game-score-card .player-actions {
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid #d5dad9;
+  margin-top: 14px;
   font-size: 14px;
 }
 
@@ -249,19 +296,23 @@ button:focus-visible {
 
 .score-table th,
 .score-table td {
-  padding: 6px 8px;
+  padding: 12px 8px;
   border: 1px solid #d5dad9;
   text-align: left;
 }
 
 .score-table th {
-  background: #eef0ee;
+  background: #edf2eb;
 }
 
 .score-table th:first-child,
 .score-table td:first-child {
   width: 1%;
   text-align: center;
+}
+
+.score-table td:nth-child(2) {
+  overflow-wrap: anywhere;
 }
 
 .score-table th:last-child,
@@ -279,14 +330,14 @@ button:focus-visible {
   display: flex;
   justify-content: space-between;
   gap: 8px;
+  padding: 4px 0;
 }
 
 .score-breakdown dd {
   margin: 0;
 }
 
-#score-progress,
-.score-replay {
+#score-progress {
   margin: 10px 0 0;
 }
 
@@ -297,7 +348,6 @@ button:focus-visible {
 }
 
 @media (max-width: 420px) {
-  .mode-nav a:last-child,
   .level-controls button {
     margin-left: 0;
   }

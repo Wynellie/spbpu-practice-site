@@ -263,8 +263,9 @@ const towerScore = (function () {
     panel.innerHTML = `
       <div class="game-score-card">
         <h2 id="game-score-title"></h2>
-        <p class="game-score-number">Очки: <span>0</span> / 300</p>
+        <p class="game-score-number">Очки <strong><span>0</span> / 300</strong></p>
         <p class="game-score-note"></p>
+        <p class="game-score-next" hidden></p>
         <div class="player-actions">
           <button type="button" class="score-continue" autofocus></button>
           <a class="score-leave" href="scores.html">К рейтингу</a>
@@ -316,14 +317,20 @@ const towerScore = (function () {
     if (!dialog) dialog = makeDialog();
     const result = data.run.attempt.result;
     const level = currentLevel();
+    const following = levels[data.run.level + 1];
     dialog.querySelector("h2").textContent = level.title;
     const note = dialog.querySelector(".game-score-note");
     note.textContent = result.passed ? "Уровень пройден." :
       result.reason === "time" ? "Время вышло." :
       result.reason === "quit" ? "Уровень завершён досрочно." :
-      "Для перехода нужно набрать " + level.pass + " очков.";
+      "Не хватило очков.";
+    const requirement = dialog.querySelector(".game-score-next");
+    requirement.hidden = result.passed;
+    const goal = following ? "Чтобы открыть «" + following.title + "»" : "Чтобы пройти последний уровень";
+    requirement.textContent = goal + ", закончи три раунда и набери хотя бы " + level.pass + " очков.";
     const next = dialog.querySelector("button");
-    next.textContent = result.passed ? (data.run.level === levels.length - 1 ? "Смотреть итоги" : "Следующий уровень") : "Повторить уровень";
+    const onward = following ? following.title + " →" : "Смотреть итоги";
+    next.textContent = result.passed ? onward : "Повторить уровень";
     next.onclick = () => advance(result.passed);
     dialog.querySelector(".score-leave").hidden = result.passed;
     dialog.show();
