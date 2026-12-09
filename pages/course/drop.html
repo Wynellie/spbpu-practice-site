@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Словопад — Башня-болтушка</title>
-  <link rel="stylesheet" href="css/modes.css">
+  <link rel="stylesheet" href="css/modes.css?v=campaign">
   <link rel="stylesheet" href="css/drop.css">
-  <script src="js/score.js" defer></script>
-  <script src="js/drop.js" defer></script>
+  <script src="js/score.js?v=campaign" defer></script>
+  <script src="js/drop.js?v=campaign" defer></script>
 </head>
-<body>
+<body data-mode="drop">
   <main class="container">
     <header class="page-heading">
       <a class="course-return" href="../../index.html">← На учебный сайт</a>
@@ -17,7 +17,8 @@
       <p>Попов Григорий</p>
     </header>
     <nav class="mode-nav" aria-label="Уровни игры">
-      <a href="index.html">1. Поймай строку</a>
+      <a href="index.html">Заставка</a>
+      <a href="stack.html">1. Поймай строку</a>
       <a href="drop.html" aria-current="page">2. Словопад</a>
       <a href="grow.html">3. Построй ярус</a>
       <a href="scores.html">Итоги</a>
@@ -25,7 +26,7 @@
 
     <section class="drop-game" aria-labelledby="drop-title">
       <h2 id="drop-title">Словопад</h2>
-      <p>Перетащи выделенное слово на башню. За широкий ярус больше очков, но он должен быть уже нижнего.</p>
+      <p>Перетащи выделенное слово на башню. Широкий ярус даёт больше очков, если он уже нижнего. Ошибка при установке отнимает очки.</p>
       <p id="drop-sentence" class="drop-sentence"></p>
       <div class="drop-layout">
         <div>
@@ -44,7 +45,7 @@
       <p id="drop-status" class="drop-status" role="status"></p>
       <div class="drop-controls">
         <button type="button" id="drop-reset">Заново</button>
-        <button type="button" id="drop-next">Следующий раунд</button>
+        <button type="button" id="drop-next" hidden>Следующий раунд</button>
       </div>
     </section>
   </main>

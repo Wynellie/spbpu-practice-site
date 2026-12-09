@@ -16,9 +16,15 @@
   margin-bottom: 6px;
 }
 
-#grow-stock {
+#grow-stock,
+#grow-score {
   color: #435b51;
   font-variant-numeric: tabular-nums;
+}
+
+.grow-rules {
+  color: #485153;
+  font-size: 14px;
 }
 
 .grow-sentence {

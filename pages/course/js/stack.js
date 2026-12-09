@@ -1,11 +1,20 @@
 "use strict";
 
 (function () {
-  const chapters = [
+  const phrasePool = [
     "Рыжий кот уснул на конспекте.",
     "Утром робот сварил чай и открыл окно.",
-    "Старый трактор свернул за угол и исчез в тумане."
-  ].map(text => text.split(" "));
+    "Старый трактор свернул за угол и исчез в тумане.",
+    "Под вечер над парком зажглись фонари.",
+    "Пёс утащил варежку и спрятал её в сарае.",
+    "Мы нашли старую карту в пустой аудитории.",
+    "За окном медленно кружились первые снежинки."
+  ];
+  const difficulty = [
+    { speed: 24, decoyChance: 0.32, precision: 0.5, tolerance: 2, fine: 6 },
+    { speed: 30, decoyChance: 0.40, precision: 0.65, tolerance: 1.8, fine: 9 },
+    { speed: 36, decoyChance: 0.46, precision: 0.8, tolerance: 1.6, fine: 12 }
+  ];
   const decoys = ["турникет", "фонарь", "шуршал", "пятница", "рюкзак", "чайник", "потом", "громко", "прыгал", "сапог", "зелёный", "карман"];
   const similar = {
     рыжий: "рыжего", кот: "коты", уснул: "проснулся", конспекте: "конспекта",
@@ -30,7 +39,8 @@
   let layers = [];
   let moving;
   let chapter = 0;
-  let story = chapters[chapter];
+  let chapters = [];
+  let story = [];
   let wordIndex = 0;
   let lives = 3;
   let frame = 0;
@@ -41,15 +51,21 @@
   let slowUntil = 0;
   let heldBy = null;
   let quality = 0;
+  let penalty = 0;
+  let activeRound = false;
 
   function roundPoints() {
-    return Math.round(quality / story.length * 100);
+    if (!story.length) return 0;
+    const precision = difficulty[chapter].precision;
+    const earned = (wordIndex * (1 - precision) + quality * precision) / story.length * 100;
+    return Math.max(0, Math.min(100, Math.round(earned) - penalty));
   }
 
   function updateHud() {
     progress.textContent = "Раунд " + (chapter + 1) + " / " + chapters.length +
       " · Слова " + wordIndex + " / " + story.length +
-      " · Очки " + roundPoints() + " / 100 · Жизни " + lives + " / 3 · Серия " + streak + " / 3 · Тормоз " + brake + " / 1";
+      " · Очки " + roundPoints() + " / 100 · Штраф " + penalty +
+      " · Жизни " + lives + " / 3 · Серия " + streak + " / 3 · Тормоз " + brake + " / 1";
     slowButton.disabled = !moving || brake === 0 || slowUntil > 0;
     eventLabel.hidden = !moving || slowUntil === 0;
   }
@@ -127,12 +143,13 @@
   }
 
   function animate(time) {
+    if (!moving) return;
     const seconds = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 0;
     if (slowUntil && time >= slowUntil) {
       slowUntil = 0;
       updateHud();
     }
-    let speed = 26 + wordIndex * 0.25;
+    let speed = difficulty[chapter].speed + wordIndex * 0.25;
     if (slowUntil) speed *= 0.45;
     const edge = 100 - moving.width;
     lastTime = time;
@@ -149,7 +166,7 @@
 
   function deal(allowDecoy) {
     const top = layers[layers.length - 1];
-    const fake = allowDecoy && Math.random() < 0.42;
+    const fake = allowDecoy && Math.random() < difficulty[chapter].decoyChance;
     const fromLeft = Math.random() < 0.5;
     const word = story[wordIndex];
     const plainWord = word.toLowerCase().replace(/^[«"]|[»":,.!?]+$/g, "");
@@ -166,7 +183,7 @@
     updateHud();
   }
 
-  function finish(text, won = false) {
+  function stopMotion() {
     cancelHold();
     cancelAnimationFrame(frame);
     frame = 0;
@@ -175,26 +192,44 @@
     placeButton.disabled = true;
     skipButton.disabled = true;
     slowUntil = 0;
-    const last = chapter === chapters.length - 1;
-    nextButton.hidden = false;
-    nextButton.textContent = last ? "К «Словопаду»" : "Следующий раунд";
-    resetButton.hidden = true;
-    towerScore.finish("stack", chapter, roundPoints());
-    message.textContent = text + " Заработано: " + roundPoints() + " из 100." +
-      (last ? "" : " Переходим к следующему раунду.");
-    if (!last) nextTimer = setTimeout(advance, won ? 1600 : 2100);
     drawScene();
     updateHud();
   }
 
+  function stopGame() {
+    activeRound = false;
+    clearTimeout(nextTimer);
+    stopMotion();
+    resetButton.hidden = true;
+    nextButton.hidden = false;
+    nextButton.textContent = "Результат уровня";
+  }
+
+  function finish(text, won = false) {
+    if (!activeRound) return;
+    activeRound = false;
+    stopMotion();
+    const last = chapter === chapters.length - 1;
+    nextButton.hidden = false;
+    nextButton.textContent = last ? "Результат уровня" : "Следующий раунд";
+    resetButton.hidden = true;
+    towerScore.finish("stack", chapter, roundPoints());
+    message.textContent = text + " Заработано: " + roundPoints() + " из 100." +
+      (last ? "" : " Переходим к следующему раунду.");
+    if (!last && towerScore.isActive()) nextTimer = setTimeout(advance, won ? 1600 : 2100);
+  }
+
   function loseLife(text) {
+    const fine = difficulty[chapter].fine;
+    penalty += fine;
     lives--;
     streak = 0;
+    const note = text + " Штраф: −" + fine + " очков.";
     showExcerpt();
     if (lives === 0) {
-      finish(text + " Жизни закончились.");
+      finish(note + " Жизни закончились.");
     } else {
-      message.textContent = text;
+      message.textContent = note;
       deal(false);
     }
   }
@@ -210,11 +245,13 @@
     const left = Math.max(top.left, moving.left);
     const right = Math.min(top.left + top.width, moving.left + moving.width);
     if (right <= left) {
-      finish("Платформа не попала на башню. Собрано слов: " + wordIndex + ".");
+      const fine = difficulty[chapter].fine;
+      penalty += fine;
+      finish("Промах. Собрано слов: " + wordIndex + ". Штраф: −" + fine + " очков.");
       return;
     }
 
-    const perfect = Math.abs(moving.left - top.left) <= 1.5;
+    const perfect = Math.abs(moving.left - top.left) <= difficulty[chapter].tolerance;
     const overhang = {
       left: moving.left < top.left ? moving.left : right,
       width: moving.width - (right - left),
@@ -266,6 +303,7 @@
   }
 
   function start() {
+    if (!towerScore.isActive()) return;
     cancelAnimationFrame(frame);
     clearTimeout(nextTimer);
     cancelHold();
@@ -273,6 +311,8 @@
     layers = [{ left: 22, width: 56, word: "", color: "#526584" }];
     wordIndex = 0;
     quality = 0;
+    penalty = 0;
+    activeRound = true;
     lives = 3;
     streak = 0;
     brake = 1;
@@ -290,7 +330,7 @@
   }
 
   function advance() {
-    if (chapter === chapters.length - 1) {
+    if (!towerScore.isActive() || chapter === chapters.length - 1) {
       towerScore.transition("stack");
     } else {
       chapter++;
@@ -363,5 +403,13 @@
   });
 
   new ResizeObserver(fitLayerLabels).observe(world);
-  start();
+  const session = towerScore.enter("stack", {
+    stop: stopGame,
+    current: () => activeRound ? { round: chapter, points: roundPoints() } : null
+  });
+  if (session) {
+    chapters = towerScore.pick(phrasePool, session.seed).map(text => text.split(" "));
+    chapter = session.round;
+    start();
+  }
 })();

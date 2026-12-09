@@ -1,6 +1,6 @@
 "use strict";
 
-const plans = [
+const planPool = [
   {
     sentence: "Рыжий кот устроился на крыше.",
     stock: 19,
@@ -33,6 +33,39 @@ const plans = [
       { seed: [4, 5], pins: [4, 7] },
       { seed: [6, 7], pins: [5, 6] }
     ]
+  },
+  {
+    sentence: "Сова спрятала ключ под книгой.",
+    stock: 18,
+    tiers: [
+      { seed: [6, 7], pins: [4, 10] },
+      { seed: [6, 8], pins: [3, 9] },
+      { seed: [5, 6], pins: [4, 8] },
+      { seed: [5, 6], pins: [5, 8] },
+      { seed: [6, 7], pins: [6, 7] }
+    ]
+  },
+  {
+    sentence: "На столе лежали три яблока.",
+    stock: 22,
+    tiers: [
+      { seed: [3, 5], pins: [2, 8] },
+      { seed: [6, 7], pins: [4, 10] },
+      { seed: [5, 6], pins: [3, 8] },
+      { seed: [4, 5], pins: [5, 7] },
+      { seed: [4, 5], pins: [5, 6] }
+    ]
+  },
+  {
+    sentence: "Дождь стучал по крыше сарая.",
+    stock: 20,
+    tiers: [
+      { seed: [6, 8], pins: [5, 11] },
+      { seed: [5, 7], pins: [4, 9] },
+      { seed: [7, 9], pins: [6, 11] },
+      { seed: [8, 9], pins: [7, 10] },
+      { seed: [8, 9], pins: [8, 10] }
+    ]
   }
 ];
 
@@ -40,6 +73,7 @@ const foundation = [1, 13];
 const board = document.getElementById("grow-board");
 const planText = document.getElementById("grow-plan");
 const stockText = document.getElementById("grow-stock");
+const scoreText = document.getElementById("grow-score");
 const sentence = document.getElementById("grow-sentence");
 const statusLine = document.getElementById("grow-status");
 const growLeft = document.getElementById("grow-left");
@@ -50,10 +84,12 @@ const resetButton = document.getElementById("grow-reset");
 const nextButton = document.getElementById("grow-next");
 
 let planIndex = 0;
+let plans = [];
 let placed = [];
 let draft = [];
 let moveHistory = [];
 let stock = 0;
+let penalties = 0;
 
 function width(range) {
   return range[1] - range[0] + 1;
@@ -65,6 +101,38 @@ function supportFits(range, support) {
 
 function covers(range, pin) {
   return pin >= range[0] && pin <= range[1];
+}
+
+function mirror(plan) {
+  const edgeSum = foundation[0] + foundation[1];
+  const flip = ([left, right]) => [edgeSum - right, edgeSum - left];
+  return {
+    ...plan,
+    tiers: plan.tiers.map(tier => ({ seed: flip(tier.seed), pins: flip(tier.pins) }))
+  };
+}
+
+function roundPoints() {
+  const tierCount = plans[planIndex].tiers.length;
+  const base = Math.floor(70 * placed.length / tierCount);
+  const bonus = placed.length === tierCount ? Math.min(stock * (30 / (3 - planIndex)), 30) : 0;
+  return Math.max(0, base + bonus - penalties);
+}
+
+function stopGame() {
+  for (const button of [growLeft, growRight, placeButton, undoButton, resetButton]) {
+    button.disabled = true;
+  }
+}
+
+function canPlayRound() {
+  return towerScore.isActive() && plans[planIndex] && placed.length < plans[planIndex].tiers.length;
+}
+
+function addPenalty(points, reason) {
+  penalties += points;
+  statusLine.textContent = reason + " Штраф: −" + points + " очков.";
+  draw();
 }
 
 function makeRow(boardPart, title, range, pins = [], word = "") {
@@ -128,9 +196,11 @@ function draw() {
   planText.textContent = "Раунд " + (planIndex + 1) + " / " + plans.length +
     " · Ярусы " + active + " из " + plan.tiers.length;
   stockText.textContent = "Запас клеток: " + stock;
-  growLeft.disabled = growRight.disabled = done || stock === 0;
-  placeButton.disabled = done;
-  undoButton.disabled = moveHistory.length === 0;
+  scoreText.textContent = "Очки: " + roundPoints() + " из 100 · штраф: " + penalties;
+  const playable = canPlayRound();
+  growLeft.disabled = growRight.disabled = !playable || stock === 0;
+  placeButton.disabled = resetButton.disabled = !playable;
+  undoButton.disabled = !playable || moveHistory.length === 0;
   nextButton.hidden = !done;
   nextButton.textContent = planIndex === plans.length - 1 ? "Посмотреть итоги" : "Следующий раунд";
 }
@@ -140,8 +210,8 @@ function saveMove() {
 }
 
 function grow(side) {
+  if (!canPlayRound() || stock === 0) return;
   const active = placed.length;
-  if (active === plans[planIndex].tiers.length || stock === 0) return;
   const support = placed[active - 1] || foundation;
   const enlarged = draft.slice();
   if (side === "left") enlarged[0]--;
@@ -160,18 +230,18 @@ function grow(side) {
 }
 
 function place() {
+  if (!canPlayRound()) return;
   const plan = plans[planIndex];
   const active = placed.length;
-  if (active === plan.tiers.length) return;
   const tier = plan.tiers[active];
   const support = placed[active - 1] || foundation;
 
   if (!tier.pins.every(pin => covers(draft, pin))) {
-    statusLine.textContent = "Сначала накрой обе точки текущего ряда.";
+    addPenalty(4 + planIndex, "Сначала накрой обе точки текущего ряда.");
     return;
   }
   if (!supportFits(draft, support)) {
-    statusLine.textContent = "Ярус не помещается на опоре. Отмени ход и расширь ярус ниже.";
+    addPenalty(4 + planIndex, "Ярус не помещается на опоре. Отмени ход и расширь ярус ниже.");
     return;
   }
 
@@ -179,9 +249,9 @@ function place() {
   placed.push(draft);
   const next = plan.tiers[placed.length];
   if (!next) {
-    const bonus = Math.min(stock * 10, 30);
-    statusLine.textContent = "Башня собрана. Заработано: " + (70 + bonus) + " из 100. Осталось клеток: " + stock + ".";
-    towerScore.finish("grow", planIndex, 70 + bonus);
+    const points = roundPoints();
+    statusLine.textContent = "Башня собрана. Заработано: " + points + " из 100. Осталось клеток: " + stock + ".";
+    towerScore.finish("grow", planIndex, points);
   } else {
     draft = next.seed.slice();
     const required = [Math.min(draft[0], ...next.pins), Math.max(draft[1], ...next.pins)];
@@ -193,21 +263,23 @@ function place() {
 }
 
 function undo() {
+  if (!canPlayRound()) return;
   const last = moveHistory.pop();
   if (!last) return;
   placed.length = last.stage;
   draft = last.draft;
   stock = last.stock;
-  statusLine.textContent = "Ход отменён.";
-  draw();
+  addPenalty(2 + planIndex, "Ход отменён.");
 }
 
 function start() {
+  if (!towerScore.isActive()) return;
   const plan = plans[planIndex];
   placed = [];
   draft = plan.tiers[0].seed.slice();
   moveHistory = [];
-  stock = plan.stock;
+  stock = plan.stock - planIndex;
+  penalties = 0;
   statusLine.textContent = "Начни с нижнего жёлтого ряда. Точки в верхних рядах понадобятся позже.";
   draw();
 }
@@ -219,14 +291,14 @@ undoButton.onclick = undo;
 resetButton.onclick = start;
 nextButton.onclick = function () {
   if (planIndex === plans.length - 1) towerScore.transition("grow");
-  else {
+  else if (towerScore.isActive() && placed.length === plans[planIndex]?.tiers.length) {
     planIndex++;
     start();
   }
 };
 
 document.addEventListener("keydown", function (event) {
-  if (towerScore.isOpen() || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (!towerScore.isActive() || towerScore.isOpen() || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   if (event.key === "ArrowLeft") {
     event.preventDefault();
     grow("left");
@@ -242,4 +314,19 @@ document.addEventListener("keydown", function (event) {
   }
 });
 
-start();
+const session = towerScore.enter("grow", {
+  stop: stopGame,
+  current: function () {
+    return canPlayRound() ? { round: planIndex, points: roundPoints() } : null;
+  }
+});
+if (session) {
+  plans = towerScore.pick(planPool, session.seed).map((plan, i) =>
+    ((session.seed >>> i) & 1) ? mirror(plan) : plan
+  );
+  planIndex = session.round;
+  start();
+} else {
+  stopGame();
+  nextButton.hidden = true;
+}

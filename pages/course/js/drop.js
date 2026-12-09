@@ -1,11 +1,14 @@
 "use strict";
 
-const sentences = [
+const sentencePool = [
   ["Маленький", "робот", "нёс", "домой", "чай."],
   ["Голодный", "кот", "нашёл", "вкусный", "пирог."],
-  ["Старый", "трактор", "снова", "увидел", "снег."]
+  ["Старый", "трактор", "снова", "увидел", "снег."],
+  ["Утром", "ветер", "сдул", "лист", "дуба."],
+  ["В", "парке", "сова", "нашла", "зонт."],
+  ["Тихий", "пёс", "ждёт", "друга", "дома."]
 ];
-const extraWords = ["поезд", "нота", "сова", "мел", "план", "груша"];
+const extraWords = ["поезд", "нота", "мел", "план", "груша", "метла"];
 const colors = ["#9ab9c5", "#a9c5ad", "#d0b38e", "#c5adc9", "#c3bc92", "#b2bfd2"];
 const rain = document.getElementById("drop-rain");
 const tower = document.getElementById("drop-tower");
@@ -15,8 +18,12 @@ const sentenceLine = document.getElementById("drop-sentence");
 const scoreLine = document.getElementById("drop-score");
 const statusLine = document.getElementById("drop-status");
 const nextButton = document.getElementById("drop-next");
+const resetButton = document.getElementById("drop-reset");
 
+let sentences = [];
 let round = 0;
+let roundDone = false;
+let penalty = 0;
 let placed = [];
 let selected = null;
 let drag = null;
@@ -41,6 +48,7 @@ function makeBlock(option, tag) {
 }
 
 function pickOption(option, button) {
+  if (!towerScore.isActive() || roundDone) return;
   if (selected) selected.button.setAttribute("aria-pressed", "false");
   selected = { ...option, button };
   button.setAttribute("aria-pressed", "true");
@@ -48,7 +56,7 @@ function pickOption(option, button) {
 }
 
 function turn(button, option, event) {
-  if (drag || event.button !== 0) return;
+  if (!towerScore.isActive() || roundDone || drag || event.button !== 0) return;
   button.dataset.dragged = "false";
   const rect = button.getBoundingClientRect();
   drag = {
@@ -113,29 +121,42 @@ function totalWidth() {
 }
 
 function roundPoints() {
-  return Math.round(totalWidth() * 100 / 40);
+  return Math.max(0, Math.round(totalWidth() * 100 / 40) - penalty);
+}
+
+function penaltyPerError() {
+  return 5 + round * 2;
+}
+
+function reject(text) {
+  const cost = penaltyPerError();
+  penalty += cost;
+  statusLine.textContent = text + " Штраф: −" + cost + " очков.";
+  updateScore();
 }
 
 function install(option) {
+  if (!towerScore.isActive() || roundDone) return;
   const words = sentences[round];
   const remaining = words.length - placed.length;
   if (option.word !== words[placed.length]) {
-    statusLine.textContent = "Сейчас нужно слово «" + words[placed.length] + "».";
+    reject("Сейчас нужно слово «" + words[placed.length] + "».");
     return;
   }
   if (option.size > widest()) {
-    statusLine.textContent = "Этот ярус шире опоры или равен ей. Возьми вариант уже.";
+    reject("Этот ярус шире опоры или равен ей. Возьми вариант уже.");
     return;
   }
   if (option.size < remaining) {
-    statusLine.textContent = "На следующие ярусы не хватит ширины. Возьми вариант пошире.";
+    reject("На следующие ярусы не хватит ширины. Возьми вариант пошире.");
     return;
   }
   placed.push(option);
   const tile = makeBlock(option, "li");
   stack.appendChild(tile);
+  roundDone = placed.length === words.length;
   render();
-  if (placed.length === words.length) {
+  if (roundDone) {
     statusLine.textContent = "Предложение собрано. Заработано: " + roundPoints() + " из 100.";
     towerScore.finish("drop", round, roundPoints());
   } else {
@@ -206,7 +227,7 @@ function launch(piece, scatter = false) {
     const endX = 3 + Math.random() * span;
     if (Math.abs(endX - x) < Math.min(48, span * 0.3)) continue;
     const y = scatter ? Math.random() * (fieldHeight - piece.height) : -piece.height;
-    const speed = 30 + Math.random() * 74;
+    const speed = 30 + round * 9 + Math.random() * 74;
     const drift = (endX - x) * speed / (fieldHeight - y);
     if (!fitsInRain(piece, x, y, speed, drift, fieldHeight)) continue;
     piece.x = x;
@@ -221,6 +242,7 @@ function launch(piece, scatter = false) {
 }
 
 function animateRain(time) {
+  if (!towerScore.isActive()) return;
   const seconds = rainTime ? Math.min((time - rainTime) / 1000, 0.05) : 0;
   rainTime = time;
   for (const piece of falling) {
@@ -239,7 +261,7 @@ function animateRain(time) {
 function seedRain() {
   cancelAnimationFrame(rainFrame);
   rainTime = 0;
-  if (still || falling.length === 0) return;
+  if (still || falling.length === 0 || !towerScore.isActive()) return;
   clearDrag();
   for (const piece of falling) {
     piece.width = piece.tile.offsetWidth;
@@ -273,9 +295,16 @@ function showRain(words) {
   seedRain();
 }
 
+function updateScore() {
+  const length = sentences[round].length;
+  scoreLine.textContent = "Раунд " + (round + 1) + " / " + sentences.length +
+    " · Ярусы: " + placed.length + " / " + length +
+    " · Очки: " + roundPoints() + " / 100 · Штраф: " + penalty +
+    (roundDone ? "" : " · Ширина: " + (length - placed.length) + "–" + widest());
+}
+
 function render() {
   const words = sentences[round];
-  const done = placed.length === words.length;
   selected = null;
   sentenceLine.replaceChildren();
   words.forEach((word, i) => {
@@ -288,39 +317,66 @@ function render() {
       sentenceLine.append(word);
     }
   });
-  scoreLine.textContent = "Раунд " + (round + 1) + " / " + sentences.length +
-    " · Ярусы: " + placed.length + " / " + words.length +
-    " · Очки: " + roundPoints() + " / 100" + (done ? "" : " · Допустимая ширина: " + (words.length - placed.length) + "–" + widest());
-  target.disabled = done;
-  target.hidden = done;
-  nextButton.hidden = !done;
+  updateScore();
+  target.disabled = roundDone;
+  target.hidden = roundDone;
+  nextButton.hidden = !roundDone;
+  resetButton.disabled = roundDone;
   cancelAnimationFrame(rainFrame);
   falling = [];
   rain.replaceChildren();
-  if (!done) showRain(words);
+  if (!roundDone) showRain(words);
 }
 
 function restart() {
+  if (!towerScore.isActive()) return;
   clearDrag();
+  roundDone = false;
+  penalty = 0;
   placed = [];
   stack.replaceChildren();
   nextButton.textContent = round === sentences.length - 1 ? "К третьей игре" : "Следующий раунд";
-  statusLine.textContent = "Начни с первого выделенного слова.";
+  statusLine.textContent = "Начни с первого выделенного слова. За ошибку −" + penaltyPerError() + " очков.";
   render();
 }
 
+function stopGame() {
+  cancelAnimationFrame(rainFrame);
+  if (drag) {
+    const { button, id } = drag;
+    clearDrag();
+    if (button.hasPointerCapture(id)) button.releasePointerCapture(id);
+  }
+  for (const piece of falling) piece.tile.disabled = true;
+  target.disabled = true;
+  resetButton.disabled = true;
+  nextButton.hidden = !roundDone || round !== sentences.length - 1;
+}
+
 target.onclick = function () {
+  if (!towerScore.isActive() || roundDone) return;
   if (selected) install(selected);
   else statusLine.textContent = "Сначала выбери падающее слово.";
 };
 
-document.getElementById("drop-reset").onclick = restart;
+resetButton.onclick = function () {
+  if (!roundDone) restart();
+};
 nextButton.onclick = function () {
+  if (!roundDone) return;
   if (round === sentences.length - 1) towerScore.transition("drop");
-  else {
+  else if (towerScore.isActive()) {
     round++;
     restart();
   }
 };
-new ResizeObserver(seedRain).observe(rain);
-restart();
+const session = towerScore.enter("drop", {
+  stop: stopGame,
+  current: () => roundDone ? null : { round, points: roundPoints() }
+});
+if (session) {
+  round = session.round;
+  sentences = towerScore.pick(sentencePool, session.seed);
+  new ResizeObserver(seedRain).observe(rain);
+  restart();
+}

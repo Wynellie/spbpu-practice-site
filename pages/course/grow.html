@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Построй ярус — Башня-болтушка</title>
-  <link rel="stylesheet" href="css/modes.css">
+  <link rel="stylesheet" href="css/modes.css?v=campaign">
   <link rel="stylesheet" href="css/grow.css">
-  <script src="js/score.js" defer></script>
-  <script src="js/grow.js" defer></script>
+  <script src="js/score.js?v=campaign" defer></script>
+  <script src="js/grow.js?v=campaign" defer></script>
 </head>
-<body>
+<body data-mode="grow">
   <main class="container">
     <header class="page-heading">
       <a class="course-return" href="../../index.html">← На учебный сайт</a>
@@ -18,18 +18,21 @@
     </header>
 
     <nav class="mode-nav" aria-label="Режимы игры">
-      <a href="index.html">1. Поймай строку</a>
+      <a href="index.html">Заставка</a>
+      <a href="stack.html">1. Поймай строку</a>
       <a href="drop.html">2. Словопад</a>
       <a href="grow.html" aria-current="page">3. Построй ярус</a>
       <a href="scores.html">Итоги</a>
     </nav>
 
     <p>Расширяй блок влево и вправо, чтобы накрыть обе точки его ряда. Каждый новый ярус должен целиком помещаться на предыдущем и быть уже него. Запас клеток общий на всю башню.</p>
+    <p class="grow-rules">За готовую схему — 70 очков, за запас клеток — до 30. Ошибочная установка и отмена хода снимают очки.</p>
 
     <section class="grow-game" aria-label="Построй ярус">
       <div class="grow-info">
         <p id="grow-plan"></p>
         <p id="grow-stock"></p>
+        <p id="grow-score"></p>
       </div>
       <p id="grow-sentence" class="grow-sentence"></p>
       <div id="grow-board" class="grow-board"></div>

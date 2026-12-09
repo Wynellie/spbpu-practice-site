@@ -1,53 +1,41 @@
 <!doctype html>
 <html lang="ru">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Башня-болтушка</title>
-    <link rel="stylesheet" href="css/modes.css">
-    <link rel="stylesheet" href="css/stack.css">
-    <script src="js/score.js" defer></script>
-    <script src="js/stack.js" defer></script>
-  </head>
-  <body>
-    <main class="container">
-      <header class="page-heading">
-        <a class="course-return" href="../../index.html">← На учебный сайт</a>
-        <h1>Башня-болтушка</h1>
-        <p>Попов Григорий</p>
-      </header>
-
-      <nav class="mode-nav" aria-label="Уровни игры">
-        <a href="index.html" aria-current="page">1. Поймай строку</a>
-        <a href="drop.html">2. Словопад</a>
-        <a href="grow.html">3. Построй ярус</a>
-        <a href="scores.html">Итоги</a>
-      </nav>
-
-      <p class="game-rules">Зажми пробел или кнопку «Двигать» и отпусти над башней. Лишние слова пропускай.</p>
-      <section id="stack-round" class="stack-round" aria-label="Поймай строку" tabindex="-1">
-          <p id="stack-text" class="stack-text" aria-label="Фраза раунда"></p>
-          <p id="stack-progress" class="stack-progress"></p>
-          <div class="stack-scene">
-            <p id="stack-event" class="stack-event" hidden>Замедление</p>
-            <div id="stack-world" class="stack-world">
-              <div id="stack-layers" class="stack-layers" aria-hidden="true"></div>
-              <p id="stack-word" class="stack-word-tag"></p>
-            </div>
-          </div>
-          <div class="stack-controls">
-            <button type="button" id="stack-place">Двигать<span> · держи пробел</span></button>
-            <button type="button" id="stack-skip">Пропустить<span> · S</span></button>
-            <button type="button" id="stack-slow">Тормоз<span> · F</span></button>
-          </div>
-          <p id="stack-message" role="status"></p>
-          <div class="stack-controls">
-            <button type="button" id="stack-reset">Заново</button>
-            <button type="button" id="stack-next" hidden>Следующий раунд</button>
-          </div>
-      </section>
-
-    </main>
-    <footer class="container site-footer">Курсовая работа · СПбПУ <a href="../labs.html">Все лабораторные работы</a></footer>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Башня-болтушка</title>
+  <link rel="stylesheet" href="css/modes.css?v=campaign">
+  <script src="js/score.js?v=campaign" defer></script>
+</head>
+<body>
+  <main class="container">
+    <header class="page-heading">
+      <a class="course-return" href="../../index.html">← На учебный сайт</a>
+      <h1>Башня-болтушка</h1>
+      <p>Попов Григорий · Курсовая работа</p>
+    </header>
+    <nav class="mode-nav" aria-label="Игры и рейтинг">
+      <a href="index.html" aria-current="page">Заставка</a>
+      <a href="stack.html">1. Поймай строку</a>
+      <a href="drop.html">2. Словопад</a>
+      <a href="grow.html">3. Построй ярус</a>
+      <a href="scores.html">Рейтинг</a>
+    </nav>
+    <section class="campaign-card" aria-labelledby="start-title">
+      <div class="score-bars title-tower" aria-hidden="true"><span></span><span></span><span></span></div>
+      <h2 id="start-title">Три башни из слов</h2>
+      <p>В каждой игре по три раунда. Следующая игра открывается, когда набран проходной балл.</p>
+      <form id="player-form">
+        <label for="player-name">Имя игрока</label>
+        <div class="player-actions">
+          <input id="player-name" name="player-name" autocomplete="nickname" maxlength="24" required>
+          <button type="submit" class="score-continue">Начать игру</button>
+          <a id="resume-game" class="course-return" href="stack.html" hidden>Продолжить</a>
+        </div>
+      </form>
+      <p id="player-message" role="status"></p>
+    </section>
+  </main>
+  <footer class="container site-footer">Курсовая работа · СПбПУ <a href="../labs.html">Все лабораторные работы</a></footer>
+</body>
 </html>

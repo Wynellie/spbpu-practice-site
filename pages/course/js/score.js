@@ -1,93 +1,288 @@
 "use strict";
 
 const towerScore = (function () {
-  const scoreKey = "boltushka-round-scores";
+  const storageKey = "boltushka-campaign";
+  const levels = [
+    { mode: "stack", file: "stack.html", title: "Поймай строку", limit: 150, pass: 160 },
+    { mode: "drop", file: "drop.html", title: "Словопад", limit: 165, pass: 180 },
+    { mode: "grow", file: "grow.html", title: "Построй ярус", limit: 210, pass: 180 }
+  ];
   const nav = document.querySelector(".mode-nav");
+  const section = document.querySelector(".stack-round, .drop-game, .grow-game");
   const totalLine = document.createElement("p");
-  const standing = document.getElementById("score-leaderboard");
-  const gameSection = document.querySelector(".stack-round, .drop-game, .grow-game");
-  const best = new Map();
-  const gamePoints = new Map();
-  const nextGames = {
-    stack: ["Поймай строку", "К «Словопаду»", "drop.html"],
-    drop: ["Словопад", "К «Построй ярус»", "grow.html"],
-    grow: ["Построй ярус", "Смотреть итоги", "scores.html"]
-  };
-  let scoreDialog;
+  const data = load();
+  let active = false;
+  let hooks;
+  let ticker = 0;
+  let clock;
+  let quitButton;
+  let dialog;
   let countFrame = 0;
   let covered = [];
 
   totalLine.className = "score-total";
   nav.after(totalLine);
+  updateNav();
+  updateTotal();
 
-  function roundKey(mode, round) {
-    return (mode === "stack" ? "stack2" : mode) + "-" + round;
+  function load() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      if (saved && Array.isArray(saved.players)) return saved;
+    } catch {}
+    return { players: [], run: null };
   }
 
-  function readScores(raw) {
-    for (const entry of (raw || "").split(",")) {
-      const match = /^(stack2|drop|grow)-([0-2]):(\d{1,3})$/.exec(entry);
-      if (!match) continue;
-      const key = match[1] + "-" + match[2];
-      const points = Number(match[3]);
-      if (points <= 100) best.set(key, Math.max(best.get(key) || 0, points));
+  function save() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(data));
+      return true;
+    } catch {
+      return false;
     }
   }
 
-  function serializedScores() {
-    return [...best].map(([key, points]) => key + ":" + points).join(",");
+  function currentLevel() {
+    return levels[data.run.level];
   }
 
-  function showLeaderboard(total) {
-    const rows = [
-      { name: "Попов Григорий (автор)", points: 742 },
-      { name: "Вы", points: total }
-    ];
-    rows.sort((a, b) => b.points - a.points);
+  function sum(values) {
+    return values.reduce((total, points) => total + (points || 0), 0);
+  }
+
+  function roundScore(points) {
+    return Number.isFinite(points) ? Math.min(100, Math.max(0, Math.round(points))) : 0;
+  }
+
+  function currentScores() {
+    if (!data.run) return [0, 0, 0];
+    const totals = data.run.levelScores.map(scores => sum(scores || []));
+    if (data.run.attempt) totals[data.run.level] = sum(data.run.attempt.scores);
+    return totals;
+  }
+
+  function updateRecord() {
+    const run = data.run;
+    const scores = currentScores();
+    const points = sum(scores);
+    const key = run.name.toLocaleLowerCase("ru");
+    let player = data.players.find(person => person.key === key);
+    if (!player) {
+      player = { key, name: run.name, points, scores };
+      data.players.push(player);
+    } else if (points > player.points) {
+      player.points = points;
+      player.scores = scores;
+    }
+  }
+
+  function updateNav() {
+    for (const link of nav.querySelectorAll("a")) {
+      const i = levels.findIndex(level => level.file === link.getAttribute("href"));
+      if (i !== -1 && (!data.run || data.run.done || i !== data.run.level)) {
+        link.removeAttribute("href");
+        link.setAttribute("aria-disabled", "true");
+      }
+    }
+  }
+
+  function updateTotal() {
+    totalLine.textContent = data.run ? data.run.name + " · Общий счёт: " + sum(currentScores()) + " / 900" : "";
+    totalLine.hidden = !data.run;
+  }
+
+  function bindStart() {
+    const form = document.getElementById("player-form");
+    if (!form) return;
+    const input = document.getElementById("player-name");
+    const resume = document.getElementById("resume-game");
+    const message = document.getElementById("player-message");
+    if (data.run) {
+      input.value = data.run.name;
+      if (!data.run.done) {
+        resume.href = currentLevel().file;
+        resume.hidden = false;
+      }
+    }
+    form.onsubmit = function (event) {
+      event.preventDefault();
+      const name = input.value.trim().replace(/\s+/g, " ");
+      if (!name) {
+        message.textContent = "Введите имя игрока.";
+        input.focus();
+        return;
+      }
+      data.run = { name, level: 0, levelScores: [null, null, null], attempt: null, done: false };
+      if (save()) location.href = levels[0].file;
+      else message.textContent = "Браузер заблокировал сохранение. Разрешите локальное хранилище для игры.";
+    };
+  }
+
+  function showLeaderboard() {
+    const standing = document.getElementById("score-leaderboard");
+    if (!standing) return;
+    const players = data.players.filter(player => player.key !== "попов григорий");
+    const author = data.players.find(player => player.key === "попов григорий");
+    players.push({ key: "попов григорий", name: "Попов Григорий (автор)", points: Math.max(742, author?.points || 0) });
+    players.sort((a, b) => b.points - a.points || a.name.localeCompare(b.name, "ru"));
     standing.replaceChildren();
-    rows.forEach((entry, index) => {
+    const playerKey = data.run?.name.toLocaleLowerCase("ru");
+    players.forEach((entry, index) => {
       const row = standing.insertRow();
       row.insertCell().textContent = index + 1;
       row.insertCell().textContent = entry.name;
       row.insertCell().textContent = entry.points + " / 900";
+      if (entry.key === playerKey) row.classList.add("current-player");
     });
-    document.getElementById("score-progress").textContent = "С результатом " + best.size + " из 9 раундов.";
-    for (const mode of ["stack", "drop", "grow"]) {
-      let sum = 0;
-      for (let i = 0; i < 3; i++) sum += best.get(roundKey(mode, i)) || 0;
-      document.getElementById("score-" + mode).textContent = sum + " / 300";
+
+    if (data.run) {
+      const count = data.run.levelScores.filter(Boolean).length;
+      document.getElementById("score-progress").textContent = data.run.name + " · Пройдено уровней: " + count + " из 3.";
+      document.getElementById("score-breakdown").hidden = false;
+      currentScores().forEach((total, i) => {
+        document.getElementById("score-" + levels[i].mode).textContent = total + " / 300";
+      });
     }
   }
 
-  function refresh() {
-    const total = [...best.values()].reduce((sum, points) => sum + points, 0);
-    totalLine.textContent = "Общий счёт: " + total + " / 900";
-    try { localStorage.setItem(scoreKey, serializedScores()); } catch {}
-    if (standing) showLeaderboard(total);
+  function makeControls() {
+    const controls = document.createElement("div");
+    const instructions = document.createElement("span");
+    quitButton = document.createElement("button");
+    controls.className = "level-controls";
+    clock = document.createElement("strong");
+    clock.setAttribute("role", "timer");
+    instructions.textContent = "Проходной балл: " + currentLevel().pass + " / 300";
+    quitButton.type = "button";
+    quitButton.textContent = data.run.attempt.result ? "Результат уровня" : "Завершить уровень";
+    quitButton.onclick = function () {
+      if (active) endLevel("quit");
+      else transition(currentLevel().mode);
+    };
+    controls.append(clock, instructions, quitButton);
+    section.prepend(controls);
+  }
+
+  function updateClock() {
+    const seconds = Math.max(0, Math.ceil((data.run.attempt.deadline - Date.now()) / 1000));
+    clock.textContent = "Время " + Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+    clock.dataset.urgent = String(seconds <= 15);
+    return seconds;
+  }
+
+  function enter(mode, actions) {
+    if (!data.run) {
+      location.replace("index.html");
+      return null;
+    }
+    if (data.run.done) {
+      location.replace("scores.html");
+      return null;
+    }
+    const level = currentLevel();
+    if (level.mode !== mode) {
+      location.replace(level.file);
+      return null;
+    }
+
+    hooks = actions;
+    if (!data.run.attempt) {
+      data.run.attempt = { seed: Math.floor(Math.random() * 4294967296), scores: [], deadline: Date.now() + level.limit * 1000, result: null };
+      save();
+    }
+    const attempt = data.run.attempt;
+    makeControls();
+    const remaining = updateClock();
+    if (attempt.result) {
+      transition(mode);
+      return null;
+    }
+
+    active = true;
+    if (!remaining) {
+      endLevel("time", false);
+      return null;
+    }
+    ticker = setInterval(function () {
+      if (!updateClock()) endLevel("time");
+    }, 200);
+    return { round: attempt.scores.length, seed: attempt.seed };
+  }
+
+  function pick(items, seed) {
+    const pool = items.slice();
+    for (let i = pool.length - 1; i > 0; i--) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const j = Math.floor(seed / 4294967296 * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return pool.slice(0, 3);
+  }
+
+  function finish(mode, round, points) {
+    if (!active || currentLevel().mode !== mode || round !== data.run.attempt.scores.length) return;
+    if (!updateClock()) {
+      endLevel("time");
+      return;
+    }
+    data.run.attempt.scores.push(roundScore(points));
+    if (data.run.attempt.scores.length === 3) endLevel("played");
+    else {
+      updateRecord();
+      save();
+      updateTotal();
+    }
+  }
+
+  function endLevel(reason, capture = true) {
+    if (!active) return;
+    const run = data.run;
+    const attempt = run.attempt;
+    if (reason !== "played" && capture) {
+      const partial = hooks.current();
+      if (partial && partial.round === attempt.scores.length && partial.round < 3) {
+        attempt.scores.push(roundScore(partial.points));
+      }
+    }
+    const points = sum(attempt.scores);
+    const passed = reason === "played" && points >= currentLevel().pass;
+    attempt.result = { reason, points, passed };
+    if (passed) run.levelScores[run.level] = attempt.scores.slice();
+    active = false;
+    clearInterval(ticker);
+    if (capture) hooks.stop();
+    quitButton.textContent = "Результат уровня";
+    updateRecord();
+    save();
+    updateTotal();
+    transition(currentLevel().mode);
   }
 
   function makeDialog() {
-    const dialog = document.createElement("dialog");
-    dialog.className = "game-score-dialog";
-    dialog.setAttribute("aria-labelledby", "game-score-title");
-    dialog.innerHTML = `
+    const panel = document.createElement("dialog");
+    panel.className = "game-score-dialog";
+    panel.setAttribute("aria-labelledby", "game-score-title");
+    panel.innerHTML = `
       <div class="game-score-card">
         <div class="score-bars" aria-hidden="true"><span></span><span></span><span></span></div>
         <h2 id="game-score-title"></h2>
         <p class="game-score-number"><span>0</span> / 300</p>
-        <p>Очки за три раунда</p>
-        <button type="button" class="score-continue" autofocus></button>
+        <p class="game-score-note"></p>
+        <div class="player-actions">
+          <button type="button" class="score-continue" autofocus></button>
+          <a class="score-leave" href="scores.html">К рейтингу</a>
+        </div>
       </div>
     `;
-    dialog.addEventListener("close", function () {
-      if (dialog.open) return;
+    section.classList.add("game-score-host");
+    section.appendChild(panel);
+    panel.addEventListener("close", function () {
+      if (panel.open) return;
       cancelAnimationFrame(countFrame);
       for (const child of covered) child.inert = false;
       covered = [];
     });
-    gameSection.classList.add("game-score-host");
-    gameSection.appendChild(dialog);
-    return dialog;
+    return panel;
   }
 
   function animateTotal(number, total) {
@@ -97,7 +292,6 @@ const towerScore = (function () {
       number.textContent = total;
       return;
     }
-
     number.textContent = "0";
     let startTime;
     function count(time) {
@@ -109,59 +303,61 @@ const towerScore = (function () {
     countFrame = requestAnimationFrame(count);
   }
 
+  function advance(passed) {
+    const run = data.run;
+    run.attempt = null;
+    if (passed) {
+      if (run.level === levels.length - 1) run.done = true;
+      else run.level++;
+    }
+    save();
+    location.href = run.done ? "scores.html" : currentLevel().file;
+  }
+
   function transition(mode) {
-    if (!gameSection || isOpen()) return;
-    if (!scoreDialog) scoreDialog = makeDialog();
-    const [title, buttonText, page] = nextGames[mode];
-    let total = 0;
-    for (let i = 0; i < 3; i++) total += gamePoints.get(roundKey(mode, i)) || 0;
-    scoreDialog.querySelector("h2").textContent = title;
-    const next = scoreDialog.querySelector("button");
-    next.textContent = buttonText;
-    next.onclick = function () {
-      scoreDialog.close();
-      location.href = page;
-    };
-    scoreDialog.show();
-    for (const child of gameSection.children) {
-      if (child === scoreDialog || child.inert) continue;
+    if (!section || isOpen() || !data.run || currentLevel().mode !== mode || !data.run.attempt?.result) return;
+    if (!dialog) dialog = makeDialog();
+    const result = data.run.attempt.result;
+    const level = currentLevel();
+    dialog.querySelector("h2").textContent = level.title;
+    const note = dialog.querySelector(".game-score-note");
+    note.textContent = result.passed ? "Уровень пройден." :
+      result.reason === "time" ? "Время вышло." :
+      result.reason === "quit" ? "Уровень завершён досрочно." :
+      "Для перехода нужно набрать " + level.pass + " очков.";
+    const next = dialog.querySelector("button");
+    next.textContent = result.passed ? (data.run.level === levels.length - 1 ? "Смотреть итоги" : "Следующий уровень") : "Повторить уровень";
+    next.onclick = () => advance(result.passed);
+    dialog.querySelector(".score-leave").hidden = result.passed;
+    dialog.show();
+    for (const child of section.children) {
+      if (child === dialog || child.inert) continue;
       covered.push(child);
       child.inert = true;
     }
-    animateTotal(scoreDialog.querySelector(".game-score-number span"), total);
+    animateTotal(dialog.querySelector(".game-score-number span"), result.points);
   }
 
   function isOpen() {
-    return Boolean(scoreDialog?.open);
+    return Boolean(dialog?.open);
   }
 
-  function finish(mode, round, points) {
-    const key = roundKey(mode, round);
-    try { readScores(localStorage.getItem(scoreKey)); } catch {}
-    gamePoints.set(key, points);
-    best.set(key, Math.max(best.get(key) || 0, points));
-    refresh();
-    if (round === 2) transition(mode);
-  }
-
-  try { readScores(localStorage.getItem(scoreKey)); } catch {}
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && isOpen()) {
+      event.preventDefault();
+      dialog.close();
+    }
+  });
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted) location.reload();
+  });
   if (location.hash.startsWith("#score=")) {
-    readScores(location.hash.slice(7));
     const clean = new URL(location.href);
     clean.hash = "";
     window.history.replaceState(window.history.state, "", clean.href);
   }
-  window.addEventListener("pageshow", function () {
-    try { readScores(localStorage.getItem(scoreKey)); } catch {}
-    refresh();
-  });
-  document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape" && isOpen()) {
-      event.preventDefault();
-      scoreDialog.close();
-    }
-  });
-  refresh();
+  bindStart();
+  showLeaderboard();
 
-  return { finish, transition, isOpen };
+  return { enter, pick, finish, transition, isOpen, isActive: () => active };
 })();

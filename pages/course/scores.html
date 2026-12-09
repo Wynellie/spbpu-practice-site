@@ -3,36 +3,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Итоги — Башня-болтушка</title>
-  <link rel="stylesheet" href="css/modes.css">
-  <script src="js/score.js" defer></script>
+  <title>Рейтинг — Башня-болтушка</title>
+  <link rel="stylesheet" href="css/modes.css?v=campaign">
+  <script src="js/score.js?v=campaign" defer></script>
 </head>
 <body>
   <main class="container">
     <header class="page-heading">
       <a class="course-return" href="../../index.html">← На учебный сайт</a>
-      <h1>Итоги</h1>
+      <h1>Рейтинг игроков</h1>
       <p>Башня-болтушка</p>
     </header>
-    <nav class="mode-nav" aria-label="Игры и итоги">
-      <a href="index.html">1. Поймай строку</a>
+    <nav class="mode-nav" aria-label="Игры и рейтинг">
+      <a href="index.html">Заставка</a>
+      <a href="stack.html">1. Поймай строку</a>
       <a href="drop.html">2. Словопад</a>
       <a href="grow.html">3. Построй ярус</a>
-      <a href="scores.html" aria-current="page">Итоги</a>
+      <a href="scores.html" aria-current="page">Рейтинг</a>
     </nav>
     <section class="score-standings" aria-labelledby="score-title">
       <h2 id="score-title">Турнирная таблица</h2>
-      <p>Максимум за три игры — <strong>900 очков</strong>. В счёт идёт лучший результат каждого раунда.</p>
+      <p>Максимум за три игры — <strong>900 очков</strong>. Здесь сохраняются лучшие результаты именованных игроков в этом браузере. Результат автора служит ориентиром.</p>
       <p id="score-progress"></p>
       <table class="score-table">
-        <thead><tr><th scope="col">Место</th><th scope="col">Игрок</th><th scope="col">Очки</th></tr></thead>
+        <thead><tr><th scope="col">Место</th><th scope="col">Игрок</th><th scope="col">Лучший счёт</th></tr></thead>
         <tbody id="score-leaderboard"></tbody>
       </table>
-      <dl class="score-breakdown">
+      <dl class="score-breakdown" id="score-breakdown" hidden>
         <div><dt>Поймай строку</dt><dd id="score-stack"></dd></div>
         <div><dt>Словопад</dt><dd id="score-drop"></dd></div>
         <div><dt>Построй ярус</dt><dd id="score-grow"></dd></div>
       </dl>
+      <p class="score-replay"><a href="index.html#player-form">Новая игра</a></p>
     </section>
   </main>
   <footer class="container site-footer">Курсовая работа · СПбПУ <a href="../labs.html">Все лабораторные работы</a></footer>
