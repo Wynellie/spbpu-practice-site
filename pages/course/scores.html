@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Рейтинг — Башня-болтушка</title>
-  <link rel="stylesheet" href="css/modes.css?v=campaign">
-  <script src="js/score.js?v=campaign" defer></script>
+  <link rel="stylesheet" href="css/modes.css?v=plain">
+  <script src="js/score.js?v=plain" defer></script>
 </head>
 <body>
   <main class="container">
@@ -24,11 +24,11 @@
     <section class="score-standings" aria-labelledby="score-title">
       <h2 id="score-title">Турнирная таблица</h2>
       <p>Максимум за три игры — <strong>900 очков</strong>. Здесь сохраняются лучшие результаты именованных игроков в этом браузере. Результат автора служит ориентиром.</p>
-      <p id="score-progress"></p>
       <table class="score-table">
         <thead><tr><th scope="col">Место</th><th scope="col">Игрок</th><th scope="col">Лучший счёт</th></tr></thead>
         <tbody id="score-leaderboard"></tbody>
       </table>
+      <p id="score-progress"></p>
       <dl class="score-breakdown" id="score-breakdown" hidden>
         <div><dt>Поймай строку</dt><dd id="score-stack"></dd></div>
         <div><dt>Словопад</dt><dd id="score-drop"></dd></div>

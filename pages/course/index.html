@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Башня-болтушка</title>
-  <link rel="stylesheet" href="css/modes.css?v=campaign">
-  <script src="js/score.js?v=campaign" defer></script>
+  <link rel="stylesheet" href="css/modes.css?v=plain">
+  <script src="js/score.js?v=plain" defer></script>
 </head>
 <body>
   <main class="container">
@@ -22,9 +22,8 @@
       <a href="scores.html">Рейтинг</a>
     </nav>
     <section class="campaign-card" aria-labelledby="start-title">
-      <div class="score-bars title-tower" aria-hidden="true"><span></span><span></span><span></span></div>
       <h2 id="start-title">Три башни из слов</h2>
-      <p>В каждой игре по три раунда. Следующая игра открывается, когда набран проходной балл.</p>
+
       <form id="player-form">
         <label for="player-name">Имя игрока</label>
         <div class="player-actions">
@@ -33,6 +32,7 @@
           <a id="resume-game" class="course-return" href="stack.html" hidden>Продолжить</a>
         </div>
       </form>
+      <p>В каждой игре по три раунда. Следующая игра открывается, когда набран проходной балл.</p>
       <p id="player-message" role="status"></p>
     </section>
   </main>

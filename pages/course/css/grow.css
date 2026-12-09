@@ -1,7 +1,7 @@
 .grow-game {
   padding: clamp(9px, 2.5vw, 16px);
   border: 1px solid #d5dad9;
-  border-radius: 6px;
+  border-radius: 0;
   background: white;
 }
 

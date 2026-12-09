@@ -126,13 +126,11 @@ const towerScore = (function () {
     players.push({ key: "попов григорий", name: "Попов Григорий (автор)", points: Math.max(742, author?.points || 0) });
     players.sort((a, b) => b.points - a.points || a.name.localeCompare(b.name, "ru"));
     standing.replaceChildren();
-    const playerKey = data.run?.name.toLocaleLowerCase("ru");
     players.forEach((entry, index) => {
       const row = standing.insertRow();
       row.insertCell().textContent = index + 1;
       row.insertCell().textContent = entry.name;
       row.insertCell().textContent = entry.points + " / 900";
-      if (entry.key === playerKey) row.classList.add("current-player");
     });
 
     if (data.run) {
@@ -264,9 +262,8 @@ const towerScore = (function () {
     panel.setAttribute("aria-labelledby", "game-score-title");
     panel.innerHTML = `
       <div class="game-score-card">
-        <div class="score-bars" aria-hidden="true"><span></span><span></span><span></span></div>
         <h2 id="game-score-title"></h2>
-        <p class="game-score-number"><span>0</span> / 300</p>
+        <p class="game-score-number">Очки: <span>0</span> / 300</p>
         <p class="game-score-note"></p>
         <div class="player-actions">
           <button type="button" class="score-continue" autofocus></button>
@@ -296,8 +293,8 @@ const towerScore = (function () {
     let startTime;
     function count(time) {
       if (startTime === undefined) startTime = time;
-      const progress = Math.min(1, (time - startTime) / 700);
-      number.textContent = Math.round(total * (1 - (1 - progress) ** 2));
+      const progress = Math.min(1, (time - startTime) / 280);
+      number.textContent = Math.round(total * progress);
       if (progress < 1) countFrame = requestAnimationFrame(count);
     }
     countFrame = requestAnimationFrame(count);
