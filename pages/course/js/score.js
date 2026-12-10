@@ -262,12 +262,12 @@ const towerScore = (function () {
     panel.setAttribute("aria-labelledby", "game-score-title");
     panel.innerHTML = `
       <div class="game-score-card">
-        <h2 id="game-score-title"></h2>
+        <h2 id="game-score-title" tabindex="-1" autofocus></h2>
         <p class="game-score-number">Очки <strong><span>0</span> / 300</strong></p>
         <p class="game-score-note"></p>
         <p class="game-score-next" hidden></p>
         <div class="player-actions">
-          <button type="button" class="score-continue" autofocus></button>
+          <button type="button" class="score-continue"></button>
           <a class="score-leave" href="scores.html">К рейтингу</a>
         </div>
       </div>

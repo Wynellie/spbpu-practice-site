@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Башня-болтушка</title>
-  <link rel="stylesheet" href="css/modes.css?v=layout">
-  <script src="js/score.js?v=layout" defer></script>
+  <link rel="stylesheet" href="css/modes.css?v=wide-start">
+  <script src="js/score.js?v=wide-start" defer></script>
 </head>
-<body>
+<body class="start-page">
   <main class="container">
     <header class="page-heading">
       <a class="course-return" href="../../index.html">← На учебный сайт</a>
@@ -22,9 +22,10 @@
       <a href="scores.html">Рейтинг</a>
     </nav>
     <section class="campaign-card" aria-labelledby="start-title">
-      <h2 id="start-title">Три башни из слов</h2>
-      <p>В каждой игре по три раунда. Следующая игра открывается, когда набран проходной балл.</p>
-
+      <div class="campaign-intro">
+        <h2 id="start-title">Три башни из слов</h2>
+        <p>В каждой игре по три раунда. Следующая игра открывается, когда набран проходной балл.</p>
+      </div>
       <form id="player-form">
         <label for="player-name">Имя игрока</label>
         <div class="player-actions">
@@ -32,8 +33,8 @@
           <button type="submit" class="score-continue">Начать игру</button>
           <a id="resume-game" class="course-return" href="stack.html" hidden>Продолжить</a>
         </div>
+        <p id="player-message" role="status"></p>
       </form>
-      <p id="player-message" role="status"></p>
     </section>
   </main>
   <footer class="container site-footer">Курсовая работа · СПбПУ <a href="../labs.html">Все лабораторные работы</a></footer>
