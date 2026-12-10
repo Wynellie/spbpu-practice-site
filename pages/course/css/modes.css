@@ -365,6 +365,7 @@ button:focus-visible {
   margin: 0;
 }
 
+.score-actions,
 #score-progress {
   margin: 10px 0 0;
 }

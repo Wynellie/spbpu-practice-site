@@ -123,6 +123,7 @@ function stopGame() {
   for (const button of [growLeft, growRight, placeButton, undoButton, resetButton]) {
     button.disabled = true;
   }
+  nextButton.hidden = true;
 }
 
 function canPlayRound() {
@@ -201,8 +202,7 @@ function draw() {
   growLeft.disabled = growRight.disabled = !playable || stock === 0;
   placeButton.disabled = resetButton.disabled = !playable;
   undoButton.disabled = !playable || moveHistory.length === 0;
-  nextButton.hidden = !done;
-  nextButton.textContent = planIndex === plans.length - 1 ? "Посмотреть итоги" : "Следующий раунд";
+  nextButton.hidden = !done || !towerScore.isActive();
 }
 
 function saveMove() {
@@ -288,10 +288,14 @@ growLeft.onclick = () => grow("left");
 growRight.onclick = () => grow("right");
 placeButton.onclick = place;
 undoButton.onclick = undo;
-resetButton.onclick = start;
+resetButton.onclick = function () {
+  const plan = towerScore.reroll(planPool, planIndex);
+  if (!plan) return;
+  plans[planIndex] = ((session.seed >>> planIndex) & 1) ? mirror(plan) : plan;
+  start();
+};
 nextButton.onclick = function () {
-  if (planIndex === plans.length - 1) towerScore.transition("grow");
-  else if (towerScore.isActive() && placed.length === plans[planIndex]?.tiers.length) {
+  if (towerScore.isActive() && placed.length === plans[planIndex]?.tiers.length) {
     planIndex++;
     start();
   }
@@ -321,7 +325,7 @@ const session = towerScore.enter("grow", {
   }
 });
 if (session) {
-  plans = towerScore.pick(planPool, session.seed).map((plan, i) =>
+  plans = towerScore.pick(planPool, session.seed, session.variants).map((plan, i) =>
     ((session.seed >>> i) & 1) ? mirror(plan) : plan
   );
   planIndex = session.round;

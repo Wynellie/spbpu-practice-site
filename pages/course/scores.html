@@ -4,8 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Рейтинг — Башня-болтушка</title>
-  <link rel="stylesheet" href="css/modes.css?v=plain-start">
-  <script src="js/score.js?v=wide-start" defer></script>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/modes.css?v=course-ready">
+  <script src="js/score.js?v=course-ready" defer></script>
 </head>
 <body>
   <main class="container">
@@ -23,11 +24,13 @@
     </nav>
     <section class="score-standings" aria-labelledby="score-title">
       <h2 id="score-title">Турнирная таблица</h2>
-      <p>Максимум за три игры — <strong>900 очков</strong>. Здесь сохраняются лучшие результаты именованных игроков в этом браузере. Результат автора служит ориентиром.</p>
+      <p>Максимум за три игры — <strong>900 очков</strong>. Здесь сохраняются лучшие результаты игроков в этом браузере.</p>
       <table class="score-table">
         <thead><tr><th scope="col">Место</th><th scope="col">Игрок</th><th scope="col">Лучший счёт</th></tr></thead>
         <tbody id="score-leaderboard"></tbody>
       </table>
+      <p class="score-actions"><button type="button" id="clear-ranking">Очистить рейтинг</button></p>
+      <p id="ranking-message" role="status" hidden></p>
       <p id="score-progress"></p>
       <dl class="score-breakdown" id="score-breakdown" hidden>
         <div><dt>Поймай строку</dt><dd id="score-stack"></dd></div>

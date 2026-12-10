@@ -335,7 +335,6 @@ function restart() {
   penalty = 0;
   placed = [];
   stack.replaceChildren();
-  nextButton.textContent = round === sentences.length - 1 ? "К третьей игре" : "Следующий раунд";
   statusLine.textContent = "Начни с первого выделенного слова. За ошибку −" + penaltyPerError() + " очков.";
   render();
 }
@@ -350,7 +349,7 @@ function stopGame() {
   for (const piece of falling) piece.tile.disabled = true;
   target.disabled = true;
   resetButton.disabled = true;
-  nextButton.hidden = !roundDone || round !== sentences.length - 1;
+  nextButton.hidden = true;
 }
 
 target.onclick = function () {
@@ -360,15 +359,16 @@ target.onclick = function () {
 };
 
 resetButton.onclick = function () {
-  if (!roundDone) restart();
+  if (roundDone) return;
+  const words = towerScore.reroll(sentencePool, round);
+  if (!words) return;
+  sentences[round] = words;
+  restart();
 };
 nextButton.onclick = function () {
-  if (!roundDone) return;
-  if (round === sentences.length - 1) towerScore.transition("drop");
-  else if (towerScore.isActive()) {
-    round++;
-    restart();
-  }
+  if (!roundDone || !towerScore.isActive()) return;
+  round++;
+  restart();
 };
 const session = towerScore.enter("drop", {
   stop: stopGame,
@@ -376,7 +376,7 @@ const session = towerScore.enter("drop", {
 });
 if (session) {
   round = session.round;
-  sentences = towerScore.pick(sentencePool, session.seed);
+  sentences = towerScore.pick(sentencePool, session.seed, session.variants);
   new ResizeObserver(seedRain).observe(rain);
   restart();
 }

@@ -201,8 +201,7 @@
     clearTimeout(nextTimer);
     stopMotion();
     resetButton.hidden = true;
-    nextButton.hidden = false;
-    nextButton.textContent = "Результат уровня";
+    nextButton.hidden = true;
   }
 
   function finish(text, won = false) {
@@ -210,8 +209,7 @@
     activeRound = false;
     stopMotion();
     const last = chapter === chapters.length - 1;
-    nextButton.hidden = false;
-    nextButton.textContent = last ? "Результат уровня" : "Следующий раунд";
+    nextButton.hidden = last;
     resetButton.hidden = true;
     towerScore.finish("stack", chapter, roundPoints());
     message.textContent = text + " Заработано: " + roundPoints() + " из 100." +
@@ -330,12 +328,9 @@
   }
 
   function advance() {
-    if (!towerScore.isActive() || chapter === chapters.length - 1) {
-      towerScore.transition("stack");
-    } else {
-      chapter++;
-      start();
-    }
+    if (!towerScore.isActive()) return;
+    chapter++;
+    start();
   }
 
   function hold(source) {
@@ -374,7 +369,13 @@
     slowDown();
     round.focus({ preventScroll: true });
   };
-  resetButton.onclick = function () { start(); };
+  resetButton.onclick = function () {
+    if (!activeRound) return;
+    const phrase = towerScore.reroll(phrasePool, chapter);
+    if (!phrase) return;
+    chapters[chapter] = phrase.split(" ");
+    start();
+  };
   nextButton.onclick = advance;
   document.addEventListener("keydown", function (event) {
     if (!moving || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -408,7 +409,7 @@
     current: () => activeRound ? { round: chapter, points: roundPoints() } : null
   });
   if (session) {
-    chapters = towerScore.pick(phrasePool, session.seed).map(text => text.split(" "));
+    chapters = towerScore.pick(phrasePool, session.seed, session.variants).map(text => text.split(" "));
     chapter = session.round;
     start();
   }

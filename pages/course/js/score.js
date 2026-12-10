@@ -10,7 +10,13 @@ const towerScore = (function () {
   const nav = document.querySelector(".mode-nav");
   const section = document.querySelector(".stack-round, .drop-game, .grow-game");
   const totalLine = document.createElement("p");
-  const data = load();
+  const previewLevel = section && new URLSearchParams(location.search).get("preview") === "1"
+    ? levels.findIndex(level => level.mode === document.body.dataset.mode)
+    : -1;
+  const preview = previewLevel !== -1;
+  const data = preview
+    ? { players: [], run: { name: "", level: previewLevel, levelScores: [null, null, null], attempt: null, done: false } }
+    : load();
   let active = false;
   let hooks;
   let ticker = 0;
@@ -28,14 +34,41 @@ const towerScore = (function () {
   function load() {
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey));
-      if (saved && Array.isArray(saved.players)) return saved;
+      if (saved && Array.isArray(saved.players)) {
+        saved.players = saved.players.filter(player => player && typeof player.key === "string" &&
+          typeof player.name === "string" && Number.isFinite(player.points));
+        if (!validRun(saved.run)) saved.run = null;
+        return saved;
+      }
     } catch {}
     return { players: [], run: null };
   }
 
-  function save() {
+  function validScores(scores) {
+    return Array.isArray(scores) && scores.length <= 3 &&
+      scores.every(points => Number.isInteger(points) && points >= 0 && points <= 100);
+  }
+
+  function validRun(run) {
+    if (!run || typeof run.name !== "string" || !run.name.trim() ||
+      !Number.isInteger(run.level) || !levels[run.level] || typeof run.done !== "boolean" ||
+      !Array.isArray(run.levelScores) || run.levelScores.length !== levels.length ||
+      !run.levelScores.every(scores => scores === null || validScores(scores))) return false;
+    const attempt = run.attempt;
+    if (attempt === null) return true;
+    return attempt && Number.isInteger(attempt.seed) && Number.isFinite(attempt.deadline) &&
+      validScores(attempt.scores) && (attempt.variants === undefined ||
+        (Array.isArray(attempt.variants) && attempt.variants.length <= 3 &&
+          attempt.variants.every(index => index === null || (Number.isInteger(index) && index >= 0)))) &&
+      ((attempt.result === null && attempt.scores.length < 3) ||
+        (attempt.result && typeof attempt.result.passed === "boolean" &&
+          Number.isFinite(attempt.result.points) && ["played", "quit", "time"].includes(attempt.result.reason)));
+  }
+
+  function save(state = data) {
+    if (preview) return true;
     try {
-      localStorage.setItem(storageKey, JSON.stringify(data));
+      localStorage.setItem(storageKey, JSON.stringify(state));
       return true;
     } catch {
       return false;
@@ -62,6 +95,7 @@ const towerScore = (function () {
   }
 
   function updateRecord() {
+    if (preview) return;
     const run = data.run;
     const scores = currentScores();
     const points = sum(scores);
@@ -78,8 +112,13 @@ const towerScore = (function () {
 
   function updateNav() {
     for (const link of nav.querySelectorAll("a")) {
-      const i = levels.findIndex(level => level.file === link.getAttribute("href"));
-      if (i !== -1 && (!data.run || data.run.done || i !== data.run.level)) {
+      const file = link.getAttribute("href");
+      const i = levels.findIndex(level => level.file === file);
+      if (preview) {
+        if (i !== -1) link.href = file + "?preview=1";
+        if (file === "index.html") link.textContent = "Выйти из просмотра";
+        if (file === "scores.html") link.textContent = "Рейтинг";
+      } else if (i !== -1 && (!data.run || data.run.done || i !== data.run.level)) {
         link.removeAttribute("href");
         link.setAttribute("aria-disabled", "true");
       }
@@ -87,7 +126,8 @@ const towerScore = (function () {
   }
 
   function updateTotal() {
-    totalLine.textContent = data.run ? data.run.name + " · Общий счёт: " + sum(currentScores()) + " / 900" : "";
+    totalLine.textContent = preview ? "Просмотр для преподавателя. Очки не записываются в рейтинг." :
+      data.run ? data.run.name + " · Общий счёт: " + sum(currentScores()) + " / 900" : "";
     totalLine.hidden = !data.run;
   }
 
@@ -123,7 +163,10 @@ const towerScore = (function () {
     if (!standing) return;
     const players = data.players.filter(player => player.key !== "попов григорий");
     const author = data.players.find(player => player.key === "попов григорий");
-    players.push({ key: "попов григорий", name: "Попов Григорий (автор)", points: Math.max(742, author?.points || 0) });
+    if (author || !data.hideAuthor) {
+      const points = data.hideAuthor ? author.points : Math.max(742, author?.points || 0);
+      players.push({ name: "Попов Григорий (автор)", points });
+    }
     players.sort((a, b) => b.points - a.points || a.name.localeCompare(b.name, "ru"));
     standing.replaceChildren();
     players.forEach((entry, index) => {
@@ -132,11 +175,30 @@ const towerScore = (function () {
       row.insertCell().textContent = entry.name;
       row.insertCell().textContent = entry.points + " / 900";
     });
+    const clear = document.getElementById("clear-ranking");
+    const message = document.getElementById("ranking-message");
+    clear.disabled = players.length === 0;
+    message.hidden = players.length > 0;
+    message.textContent = players.length === 0 ? "Рейтинг пока пуст." : "";
+    clear.onclick = function () {
+      if (!window.confirm("Очистить рейтинг? Текущее прохождение сохранится.")) return;
+      const cleared = { ...load(), players: [], hideAuthor: true };
+      if (!save(cleared)) {
+        message.textContent = "Не удалось очистить рейтинг.";
+        message.hidden = false;
+        return;
+      }
+      Object.assign(data, cleared);
+      showLeaderboard();
+    };
 
+    const progress = document.getElementById("score-progress");
+    const breakdown = document.getElementById("score-breakdown");
+    breakdown.hidden = !data.run;
+    progress.textContent = "";
     if (data.run) {
       const count = data.run.levelScores.filter(Boolean).length;
-      document.getElementById("score-progress").textContent = data.run.name + " · Пройдено уровней: " + count + " из 3.";
-      document.getElementById("score-breakdown").hidden = false;
+      progress.textContent = data.run.name + " · Пройдено уровней: " + count + " из 3.";
       currentScores().forEach((total, i) => {
         document.getElementById("score-" + levels[i].mode).textContent = total + " / 300";
       });
@@ -204,17 +266,37 @@ const towerScore = (function () {
     ticker = setInterval(function () {
       if (!updateClock()) endLevel("time");
     }, 200);
-    return { round: attempt.scores.length, seed: attempt.seed };
+    return { round: attempt.scores.length, seed: attempt.seed, variants: attempt.variants };
   }
 
-  function pick(items, seed) {
+  function pick(items, seed, variants = []) {
     const pool = items.slice();
     for (let i = pool.length - 1; i > 0; i--) {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
       const j = Math.floor(seed / 4294967296 * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
-    return pool.slice(0, 3);
+    return pool.slice(0, 3).map((item, index) => items[variants?.[index]] ?? item);
+  }
+
+  function reroll(items, round) {
+    const attempt = data.run?.attempt;
+    if (!active || round !== attempt?.scores.length) return null;
+    if (!updateClock()) {
+      endLevel("time");
+      return null;
+    }
+
+    const previous = attempt.variants;
+    const chosen = pick(items, attempt.seed, previous);
+    const alternatives = items.filter(item => !chosen.includes(item));
+    if (!alternatives.length) return null;
+    const next = alternatives[Math.floor(Math.random() * alternatives.length)];
+    attempt.variants = Array.isArray(previous) ? previous.slice() : [];
+    attempt.variants[round] = items.indexOf(next);
+    if (save()) return next;
+    attempt.variants = previous;
+    return null;
   }
 
   function finish(mode, round, points) {
@@ -302,6 +384,10 @@ const towerScore = (function () {
   }
 
   function advance(passed) {
+    if (preview) {
+      location.reload();
+      return;
+    }
     const run = data.run;
     run.attempt = null;
     if (passed) {
@@ -325,14 +411,19 @@ const towerScore = (function () {
       result.reason === "quit" ? "Уровень завершён досрочно." :
       "Не хватило очков.";
     const requirement = dialog.querySelector(".game-score-next");
-    requirement.hidden = result.passed;
+    requirement.hidden = preview || result.passed;
     const goal = following ? "Чтобы открыть «" + following.title + "»" : "Чтобы пройти последний уровень";
     requirement.textContent = goal + ", закончи три раунда и набери хотя бы " + level.pass + " очков.";
     const next = dialog.querySelector("button");
     const onward = following ? following.title + " →" : "Смотреть итоги";
-    next.textContent = result.passed ? onward : "Повторить уровень";
+    next.textContent = result.passed && !preview ? onward : "Повторить уровень";
     next.onclick = () => advance(result.passed);
-    dialog.querySelector(".score-leave").hidden = result.passed;
+    const leave = dialog.querySelector(".score-leave");
+    leave.hidden = result.passed && !preview;
+    if (preview) {
+      leave.href = "index.html";
+      leave.textContent = "Выйти из просмотра";
+    }
     dialog.show();
     for (const child of section.children) {
       if (child === dialog || child.inert) continue;
@@ -355,6 +446,13 @@ const towerScore = (function () {
   window.addEventListener("pageshow", function (event) {
     if (event.persisted) location.reload();
   });
+  window.addEventListener("storage", function (event) {
+    if (preview || (event.key !== storageKey && event.key !== null)) return;
+    const saved = load();
+    data.players = saved.players;
+    data.hideAuthor = saved.hideAuthor;
+    showLeaderboard();
+  });
   if (location.hash.startsWith("#score=")) {
     const clean = new URL(location.href);
     clean.hash = "";
@@ -363,5 +461,5 @@ const towerScore = (function () {
   bindStart();
   showLeaderboard();
 
-  return { enter, pick, finish, transition, isOpen, isActive: () => active };
+  return { enter, pick, reroll, finish, transition, isOpen, isActive: () => active };
 })();
