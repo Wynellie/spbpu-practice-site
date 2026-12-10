@@ -116,34 +116,25 @@ button:focus-visible {
   font-weight: bold;
 }
 
-.start-page .container {
-  max-width: 980px;
-}
-
-.start-page h1 {
-  font-size: clamp(24px, 5vw, 36px);
-}
-
 .campaign-card {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
-  gap: clamp(24px, 5vw, 72px);
+  gap: 24px;
   margin: 30px 0 36px;
-  padding: clamp(22px, 4.5vw, 54px);
+  padding: clamp(22px, 4vw, 32px);
   border: 1px solid #d5dad3;
   border-radius: 4px;
   background: #edf2eb;
 }
 
 .campaign-intro h2 {
-  font-size: clamp(21px, 4vw, 28px);
+  font-size: 22px;
 }
 
 .campaign-intro p {
   max-width: 33ch;
   margin: 0;
-  font-size: 16px;
 }
 
 #player-message {
