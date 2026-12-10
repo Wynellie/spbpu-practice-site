@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Башня-болтушка</title>
-  <link rel="stylesheet" href="css/modes.css?v=shared-width">
+  <link rel="stylesheet" href="css/modes.css?v=plain-start">
   <script src="js/score.js?v=wide-start" defer></script>
 </head>
 <body>
@@ -21,17 +21,20 @@
       <a href="grow.html">3. Построй ярус</a>
       <a href="scores.html">Рейтинг</a>
     </nav>
-    <section class="campaign-card" aria-labelledby="start-title">
-      <div class="campaign-intro">
-        <h2 id="start-title">Три башни из слов</h2>
-        <p>В каждой игре по три раунда. Следующая игра открывается, когда набран проходной балл.</p>
-      </div>
+    <section aria-labelledby="start-title">
+      <h2 id="start-title">Три башни из слов</h2>
+      <p>В каждой игре по три раунда. Следующая игра открывается, когда набран проходной балл.</p>
+      <ol class="campaign-levels">
+        <li><strong>Поймай строку</strong><span>Зажми пробел, чтобы двигать блок, и отпусти его над башней.</span></li>
+        <li><strong>Словопад</strong><span>Перетаскивай нужные слова на башню. Чем шире подходящий блок, тем больше очков.</span></li>
+        <li><strong>Построй ярус</strong><span>Расширяй ярус влево и вправо, чтобы закрыть отмеченные точки.</span></li>
+      </ol>
       <form id="player-form">
         <label for="player-name">Имя игрока</label>
-        <div class="player-actions">
-          <input id="player-name" name="player-name" autocomplete="nickname" maxlength="24" required>
-          <button type="submit" class="score-continue">Начать игру</button>
-          <a id="resume-game" class="course-return" href="stack.html" hidden>Продолжить</a>
+        <input id="player-name" name="player-name" autocomplete="nickname" maxlength="24" required>
+        <div class="start-actions">
+          <button type="submit">Начать игру</button>
+          <a id="resume-game" href="stack.html" hidden>Продолжить</a>
         </div>
         <p id="player-message" role="status"></p>
       </form>

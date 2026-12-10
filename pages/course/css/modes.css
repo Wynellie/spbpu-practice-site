@@ -116,25 +116,45 @@ button:focus-visible {
   font-weight: bold;
 }
 
-.campaign-card {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.campaign-levels {
+  margin: 16px 0 0;
+  padding: 0;
+  border-top: 1px solid #d5dad9;
+  list-style-position: inside;
+}
+
+.campaign-levels li {
+  padding: 12px 8px;
+  border-bottom: 1px solid #d5dad9;
+}
+
+.campaign-levels span {
+  display: block;
+  margin: 3px 0 0 1.25em;
+  color: #555d60;
+}
+
+#player-form {
+  width: min(100%, 320px);
+  margin-top: 24px;
+}
+
+#player-name {
+  display: block;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 7px 9px;
+  border: 1px solid #aeb8b3;
+  border-radius: 2px;
+  color: inherit;
+  font: inherit;
+}
+
+.start-actions {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 24px;
-  margin: 30px 0 36px;
-  padding: clamp(22px, 4vw, 32px);
-  border: 1px solid #d5dad3;
-  border-radius: 4px;
-  background: #edf2eb;
-}
-
-.campaign-intro h2 {
-  font-size: 22px;
-}
-
-.campaign-intro p {
-  max-width: 33ch;
-  margin: 0;
+  gap: 8px 12px;
 }
 
 #player-message {
@@ -179,25 +199,11 @@ button:focus-visible {
   background: #e8eee7;
 }
 
-.player-actions .course-return {
-  margin-bottom: 0;
-  font-size: inherit;
-}
-
 .level-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 12px;
-}
-
-.player-actions input {
-  width: 100%;
-  padding: 7px 10px;
-  border: 1px solid #aebdb6;
-  border-radius: 4px;
-  color: inherit;
-  font: inherit;
 }
 
 .level-controls {
@@ -367,12 +373,6 @@ button:focus-visible {
   margin-top: 22px;
   padding: 10px 0;
   border-top: 1px solid #d5dad9;
-}
-
-@media (max-width: 680px) {
-  .campaign-card {
-    grid-template-columns: 1fr;
-  }
 }
 
 @media (max-width: 420px) {
