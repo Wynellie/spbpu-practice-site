@@ -139,13 +139,15 @@ button:focus-visible {
   margin-top: 24px;
 }
 
-#player-name {
+#player-name,
+#player-difficulty {
   display: block;
   width: 100%;
   margin-bottom: 10px;
   padding: 7px 9px;
   border: 1px solid #aeb8b3;
   border-radius: 2px;
+  background: white;
   color: inherit;
   font: inherit;
 }
@@ -246,6 +248,7 @@ button:focus-visible {
 }
 
 .game-score-card {
+  position: relative;
   width: min(100%, 295px);
   padding: 16px;
   border: 1px solid #aeb8b3;
@@ -257,6 +260,57 @@ button:focus-visible {
 
 .game-score-dialog[open] .game-score-card {
   animation: game-score-in 0.16s ease-out both;
+}
+
+.game-fireworks {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.game-fireworks span {
+  position: absolute;
+  top: 21%;
+  left: 19%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  color: #f0c77c;
+  box-shadow: 0 -29px, 22px -21px, 29px 0, 20px 21px,
+    0 29px, -21px 20px, -29px 0, -20px -20px;
+  opacity: 0;
+}
+
+.game-fireworks span:nth-child(2) {
+  top: 25%;
+  left: 78%;
+  color: #a4d5c1;
+}
+
+.game-fireworks span:nth-child(3) {
+  top: 77%;
+  left: 70%;
+  color: #b7c8e7;
+}
+
+.game-score-dialog[open] .game-fireworks span {
+  animation: game-burst 1s ease-out both;
+}
+
+.game-score-dialog[open] .game-fireworks span:nth-child(2) {
+  animation-delay: 0.14s;
+}
+
+.game-score-dialog[open] .game-fireworks span:nth-child(3) {
+  animation-delay: 0.27s;
+}
+
+@keyframes game-burst {
+  0% { opacity: 0; transform: scale(0.1); }
+  22% { opacity: 1; }
+  65% { opacity: 0.85; }
+  100% { opacity: 0; transform: scale(1.7); }
 }
 
 .game-score-card h2 {
@@ -383,6 +437,10 @@ button:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .game-fireworks {
+    display: none;
+  }
+
   .game-score-dialog[open] .game-score-card {
     animation: none;
   }

@@ -1,6 +1,7 @@
 "use strict";
 
 (function () {
+  const settings = towerScore.settings();
   const phrasePool = [
     "Рыжий кот уснул на конспекте.",
     "Утром робот сварил чай и открыл окно.",
@@ -149,7 +150,7 @@
       slowUntil = 0;
       updateHud();
     }
-    let speed = difficulty[chapter].speed + wordIndex * 0.25;
+    let speed = (difficulty[chapter].speed + wordIndex * 0.25) * settings.stackSpeed;
     if (slowUntil) speed *= 0.45;
     const edge = 100 - moving.width;
     lastTime = time;
@@ -218,7 +219,7 @@
   }
 
   function loseLife(text) {
-    const fine = difficulty[chapter].fine;
+    const fine = difficulty[chapter].fine + settings.stackFine;
     penalty += fine;
     lives--;
     streak = 0;
@@ -243,7 +244,7 @@
     const left = Math.max(top.left, moving.left);
     const right = Math.min(top.left + top.width, moving.left + moving.width);
     if (right <= left) {
-      const fine = difficulty[chapter].fine;
+      const fine = difficulty[chapter].fine + settings.stackFine;
       penalty += fine;
       finish("Промах. Собрано слов: " + wordIndex + ". Штраф: −" + fine + " очков.");
       return;

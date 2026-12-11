@@ -1,5 +1,6 @@
 "use strict";
 
+const settings = towerScore.settings();
 const planPool = [
   {
     sentence: "Рыжий кот устроился на крыше.",
@@ -278,7 +279,7 @@ function start() {
   placed = [];
   draft = plan.tiers[0].seed.slice();
   moveHistory = [];
-  stock = plan.stock - planIndex;
+  stock = plan.stock - planIndex + settings.growStock;
   penalties = 0;
   statusLine.textContent = "Начни с нижнего жёлтого ряда. Точки в верхних рядах понадобятся позже.";
   draw();

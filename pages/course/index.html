@@ -6,8 +6,8 @@
   <title>Башня-болтушка</title>
   <meta name="description" content="Башня-болтушка — браузерная игра из трёх уровней, в которых игрок собирает башню из слов.">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="css/modes.css?v=course-ready">
-  <script src="js/score.js?v=course-ready" defer></script>
+  <link rel="stylesheet" href="css/modes.css?v=difficulty">
+  <script src="js/score.js?v=difficulty" defer></script>
 </head>
 <body>
   <main class="container">
@@ -34,13 +34,19 @@
       <form id="player-form">
         <label for="player-name">Имя игрока</label>
         <input id="player-name" name="player-name" autocomplete="nickname" maxlength="24" required>
+        <label for="player-difficulty">Сложность</label>
+        <select id="player-difficulty" name="difficulty">
+          <option value="easy">Простой</option>
+          <option value="normal" selected>Средний</option>
+          <option value="hard">Сложный</option>
+        </select>
         <div class="start-actions">
           <button type="submit">Начать игру</button>
           <a id="resume-game" href="stack.html" hidden>Продолжить</a>
         </div>
         <p id="player-message" role="status"></p>
       </form>
-      <p><a class="course-return" href="stack.html?preview=1">Просмотр для преподавателя</a></p>
+      <p><a id="teacher-preview" class="course-return" href="stack.html?preview=1">Просмотр для преподавателя</a></p>
     </section>
   </main>
   <footer class="container site-footer">Курсовая работа · СПбПУ <a href="../labs.html">Все лабораторные работы</a></footer>

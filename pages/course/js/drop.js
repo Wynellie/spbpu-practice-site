@@ -1,5 +1,6 @@
 "use strict";
 
+const settings = towerScore.settings();
 const sentencePool = [
   ["Маленький", "робот", "нёс", "домой", "чай."],
   ["Голодный", "кот", "нашёл", "вкусный", "пирог."],
@@ -125,7 +126,7 @@ function roundPoints() {
 }
 
 function penaltyPerError() {
-  return 5 + round * 2;
+  return 5 + round * 2 + settings.dropFine;
 }
 
 function reject(text) {
@@ -227,7 +228,7 @@ function launch(piece, scatter = false) {
     const endX = 3 + Math.random() * span;
     if (Math.abs(endX - x) < Math.min(48, span * 0.3)) continue;
     const y = scatter ? Math.random() * (fieldHeight - piece.height) : -piece.height;
-    const speed = 30 + round * 9 + Math.random() * 74;
+    const speed = (30 + round * 9 + Math.random() * 74) * settings.dropSpeed;
     const drift = (endX - x) * speed / (fieldHeight - y);
     if (!fitsInRain(piece, x, y, speed, drift, fieldHeight)) continue;
     piece.x = x;
