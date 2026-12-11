@@ -159,6 +159,25 @@ button:focus-visible {
   gap: 8px 12px;
 }
 
+.preview-button {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 8px 12px;
+  border: 1px solid #aeb8b3;
+  border-radius: 4px;
+  background: #edf2eb;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.preview-button span {
+  font-weight: normal;
+}
+
+.preview-button:hover {
+  background: #dfe9df;
+}
+
 #player-message {
   margin: 0;
 }
