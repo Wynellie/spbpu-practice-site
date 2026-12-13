@@ -210,22 +210,6 @@
   }
 }
 
-@media (max-width: 420px) {
-  #stack-sizes, .stack-event {
-    font-size: 12px;
-  }
-
-  .stack-event {
-    top: 4px;
-    right: 4px;
-    padding: 2px 4px;
-  }
-
-  .stack-controls button span {
-    display: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .stack-falling {
     animation-duration: 0.01s;
@@ -269,5 +253,56 @@
     min-height: 0;
     margin: 5px 0;
     font-size: 14px;
+  }
+}
+
+@media (max-width: 540px) {
+  #stack-sizes, .stack-event {
+    font-size: 12px;
+  }
+
+  .stack-event {
+    top: 4px;
+    right: 4px;
+    padding: 2px 4px;
+  }
+
+  .stack-controls button span {
+    display: none;
+  }
+
+  .stack-progress {
+    font-size: 13px;
+  }
+
+  .stack-controls {
+    gap: 5px;
+  }
+
+  .stack-controls button {
+    flex-grow: 1;
+    min-height: 44px;
+    padding: 5px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 420px) and (max-height: 735px) {
+  .stack-text {
+    font-size: 14px;
+    line-height: 1.25;
+  }
+
+  .stack-scene {
+    height: 252px;
+  }
+
+  .stack-world {
+    bottom: 38px;
+    transform: scale(.72) skewY(16deg);
+  }
+
+  .stack-platform span {
+    font-size: 16px;
   }
 }

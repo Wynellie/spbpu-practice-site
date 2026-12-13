@@ -76,9 +76,8 @@
 }
 
 .drop-block small {
-  font-size: 10px;
-  font-weight: 400;
-  opacity: .8;
+  font-size: 11px;
+  font-weight: 600;
 }
 
 button.drop-falling {
@@ -131,6 +130,21 @@ button.drop-falling.drop-held {
   padding: 8px;
 }
 
+#drop-width {
+  margin-bottom: auto;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: #ffe4a8;
+  font-size: 13px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.drop-tower.drop-over {
+  background: #deeee4;
+  border-color: #3d7158;
+}
+
 .drop-stack {
   display: flex;
   flex-direction: column-reverse;
@@ -146,7 +160,7 @@ button.drop-target {
   width: min(100%, 150px);
   min-height: 34px;
   padding: 3px 6px;
-  border: 1px dashed #627977;
+  border: 1px dashed #46655c;
   background: #f5f8f6;
   color: #354c50;
   font-size: 12px;
@@ -186,11 +200,6 @@ button.drop-target {
   .drop-rain {
     height: 172px;
   }
-
-  .drop-tower {
-    height: 209px;
-  }
-
 }
 
 .drop-still {

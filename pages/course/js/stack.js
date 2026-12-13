@@ -32,6 +32,7 @@
   const placeButton = document.getElementById("stack-place");
   const skipButton = document.getElementById("stack-skip");
   const slowButton = document.getElementById("stack-slow");
+  const brakeCount = document.getElementById("stack-brake");
   const resetButton = document.getElementById("stack-reset");
   const nextButton = document.getElementById("stack-next");
   const eventLabel = document.getElementById("stack-event");
@@ -70,8 +71,8 @@
   function updateHud() {
     progress.textContent = "Раунд " + (chapter + 1) + " / " + chapters.length +
       " · Слова " + wordIndex + " / " + story.length +
-      " · Очки " + roundPoints() + " / 100 · Штраф " + penalty +
-      " · Жизни " + lives + " / 3 · Серия " + streak + " / 3 · Тормоз " + brake + " / 1";
+      " · Очки " + roundPoints() + " · Жизни " + lives;
+    brakeCount.textContent = brake;
     slowButton.disabled = !moving || brake === 0 || slowUntil > 0;
     eventLabel.hidden = !moving || slowUntil === 0;
   }
@@ -256,7 +257,7 @@
     penalty += fine;
     lives--;
     streak = 0;
-    const note = text + " Штраф: −" + fine + " очков.";
+    const note = text + " Штраф: −" + fine + ". Всего штрафов за раунд: −" + penalty + ".";
     showExcerpt();
     if (lives === 0) {
       finish(note + " Жизни закончились.");
@@ -304,7 +305,7 @@
     quality += perfect ? 1 : 1 - error / gap;
     wordIndex++;
     streak = perfect ? streak + 1 : 0;
-    let note = perfect ? "Точное попадание!" : "Слово на башне.";
+    let note = perfect ? "Точное попадание! Серия " + streak + " из 3." : "Слово на башне.";
     if (streak === 3) {
       brake = 1;
       streak = 0;

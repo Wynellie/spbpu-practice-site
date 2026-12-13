@@ -16,6 +16,7 @@ const tower = document.getElementById("drop-tower");
 const stack = document.getElementById("drop-stack");
 const target = document.getElementById("drop-target");
 const sentenceLine = document.getElementById("drop-sentence");
+const widthLabel = document.getElementById("drop-width");
 const scoreLine = document.getElementById("drop-score");
 const statusLine = document.getElementById("drop-status");
 const nextButton = document.getElementById("drop-next");
@@ -145,7 +146,7 @@ function install(option) {
     return;
   }
   if (option.size > widest()) {
-    reject("Этот ярус шире опоры или равен ей. Возьми вариант уже.");
+    reject("Блок слишком широкий. Выбери блок поменьше.");
     return;
   }
   if (option.size < remaining) {
@@ -300,8 +301,7 @@ function updateScore() {
   const length = sentences[round].length;
   scoreLine.textContent = "Раунд " + (round + 1) + " / " + sentences.length +
     " · Ярусы: " + placed.length + " / " + length +
-    " · Очки: " + roundPoints() + " / 100 · Штраф: " + penalty +
-    (roundDone ? "" : " · Ширина: " + (length - placed.length) + "–" + widest());
+    " · Очки: " + roundPoints() + " / 100 · Штраф: " + penalty;
 }
 
 function render() {
@@ -319,6 +319,9 @@ function render() {
     }
   });
   updateScore();
+  const min = words.length - placed.length;
+  const max = widest();
+  widthLabel.textContent = roundDone ? "Готово!" : "Ширина " + (min === max ? min : min + "–" + max);
   target.disabled = roundDone;
   target.hidden = roundDone;
   nextButton.hidden = !roundDone;
@@ -336,7 +339,7 @@ function restart() {
   penalty = 0;
   placed = [];
   stack.replaceChildren();
-  statusLine.textContent = "Начни с первого выделенного слова. За ошибку −" + penaltyPerError() + " очков.";
+  statusLine.textContent = "Число под словом — ширина блока. За ошибку −" + penaltyPerError() + " очков.";
   render();
 }
 

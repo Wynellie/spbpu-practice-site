@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Словопад — Башня-болтушка</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="css/modes.css?v=course15">
-  <link rel="stylesheet" href="css/drop.css?v=course15">
-  <script src="js/score.js?v=course15" defer></script>
-  <script src="js/drop.js?v=course15" defer></script>
+  <link rel="stylesheet" href="css/modes.css?v=course16">
+  <link rel="stylesheet" href="css/drop.css?v=course16">
+  <script src="js/score.js?v=course16" defer></script>
+  <script src="js/drop.js?v=course16" defer></script>
 </head>
 <body data-mode="drop">
   <main class="container">
@@ -22,11 +22,11 @@
       <a href="stack.html">1. Поймай строку</a>
       <a href="drop.html" aria-current="page">2. Словопад</a>
       <a href="grow.html">3. Построй ярус</a>
-      <a href="scores.html">Итоги</a>
+      <a href="scores.html">Рейтинг</a>
     </nav>
 
     <section class="drop-game" aria-labelledby="drop-title">
-      <p>Перетащи выделенное слово на башню. Выбери самый широкий блок, который уже нижнего.</p>
+      <p>Перетащи на башню блок с выделенным словом. Чем шире подходящий блок, тем больше очков.</p>
       <p id="drop-sentence" class="drop-sentence"></p>
       <div class="drop-layout">
         <div>
@@ -38,6 +38,7 @@
           <div id="drop-tower" class="drop-tower">
             <ul id="drop-stack" class="drop-stack" aria-label="Поставленные слова"></ul>
             <button type="button" id="drop-target" class="drop-target">Поставить сюда</button>
+            <span id="drop-width" aria-live="polite"></span>
           </div>
         </div>
       </div>

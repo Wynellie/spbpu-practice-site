@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Поймай строку — Башня-болтушка</title>
     <link rel="icon" href="data:,">
-    <link rel="stylesheet" href="css/modes.css?v=course15">
-    <link rel="stylesheet" href="css/stack.css?v=course15">
-    <script src="js/score.js?v=course15" defer></script>
-    <script src="js/stack.js?v=course15" defer></script>
+    <link rel="stylesheet" href="css/modes.css?v=course16">
+    <link rel="stylesheet" href="css/stack.css?v=course16">
+    <script src="js/score.js?v=course16" defer></script>
+    <script src="js/stack.js?v=course16" defer></script>
   </head>
   <body data-mode="stack">
     <main class="container">
@@ -26,7 +26,7 @@
         <a href="scores.html">Рейтинг</a>
       </nav>
 
-      <p class="game-rules">Зажми пробел и отпусти, когда весь блок над опорой. Пропускай лишние слова и широкие блоки.</p>
+      <p class="game-rules">Зажми <b>пробел</b> и отпусти, когда весь блок над опорой. Лишнее слово или широкий блок — <b>S</b>.</p>
       <section id="stack-round" class="stack-round" aria-label="Поймай строку" tabindex="-1">
           <p id="stack-text" class="stack-text" aria-label="Фраза раунда"></p>
           <p id="stack-progress" class="stack-progress"></p>
@@ -39,9 +39,9 @@
             </div>
           </div>
           <div class="stack-controls">
-            <button type="button" id="stack-place">Двигать<span> · держи пробел</span></button>
+            <button type="button" id="stack-place">Удерживать<span> пробел</span></button>
             <button type="button" id="stack-skip">Пропустить<span> · S</span></button>
-            <button type="button" id="stack-slow">Тормоз<span> · F</span></button>
+            <button type="button" id="stack-slow" title="Три точных попадания подряд возвращают тормоз">Тормоз (<b id="stack-brake">1</b>)<span> · F</span></button>
             <button type="button" id="stack-reset">Другой вариант</button>
             <button type="button" id="stack-next" hidden>Следующий раунд</button>
           </div>
