@@ -158,7 +158,7 @@ function install(option) {
   roundDone = placed.length === words.length;
   render();
   if (roundDone) {
-    statusLine.textContent = "Предложение собрано. Заработано: " + roundPoints() + " из 100.";
+    statusLine.textContent = words.join(" ");
     towerScore.finish("drop", round, roundPoints());
   } else {
     statusLine.textContent = "Ярус поставлен. Лови следующее слово.";

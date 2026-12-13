@@ -245,8 +245,8 @@
     nextButton.hidden = last;
     resetButton.hidden = true;
     towerScore.finish("stack", chapter, roundPoints(), won);
-    message.textContent = text + " Заработано: " + roundPoints() + " из 100." +
-      (last ? "" : " Переходим к следующему раунду.");
+    message.textContent = won ? story.join(" ") : text + " Заработано: " + roundPoints() + " из 100.";
+    if (!last) message.textContent += " Переходим к следующему раунду.";
     if (!last && towerScore.isActive()) nextTimer = setTimeout(advance, won ? 1600 : 2100);
   }
 

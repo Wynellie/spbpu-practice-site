@@ -319,31 +319,49 @@ const towerScore = (function () {
     return null;
   }
 
-  function fireworks(host) {
+  function showRoundScore(round, points) {
+    const phrase = section.querySelector(".stack-text, .drop-sentence, .grow-sentence");
+    const result = document.createElement("span");
+    result.className = "round-summary";
+    result.style.setProperty("--earned", points + "%");
+    result.innerHTML = `
+      <span class="round-check" aria-hidden="true">✓</span>
+      Раунд ${round + 1} пройден
+      <strong><span>0</span> / 100</strong>
+    `;
+    phrase.replaceChildren(result);
+    animateTotal(result.querySelector("strong span"), points, 100);
+  }
+
+  function fireworks() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    host.querySelector(".game-fireworks")?.remove();
     const canvas = document.createElement("canvas");
     canvas.className = "game-fireworks";
     canvas.setAttribute("aria-hidden", "true");
-    host.prepend(canvas);
+    dialog.prepend(canvas);
     const ctx = canvas.getContext("2d");
-    const w = canvas.width = host.clientWidth;
-    const h = canvas.height = host.clientHeight;
-    const win = host === dialog;
-    const compact = w < 580;
-    const colors = win ? ["#ffc358", "#63dac8", "#ff8c77", "#a9c5ff"] :
-      ["#c98925", "#327763", "#cf563f", "#416fa1"];
-    const launches = [
-      [.16, compact ? .15 : .29, 0],
-      [.84, compact ? .17 : .31, .18],
-      [.50, .14, .39],
-      [.17, compact ? .85 : .66, .85],
-      [.83, compact ? .84 : .70, 1.05],
-      [.32, .14, 1.44],
-      [.70, .16, 1.65]
-    ];
+    const w = canvas.width = dialog.clientWidth;
+    const h = canvas.height = dialog.clientHeight;
+    const card = dialog.querySelector(".game-score-card");
+    const side = (w - card.offsetWidth) / 2;
+    const above = (h - card.offsetHeight) / 2;
+    const colors = ["#ffc358", "#63dac8", "#ff8c77", "#a9c5ff", "#fface4"];
+    const launches = [];
+    const alongSides = side > above;
+    const space = Math.max(side, above);
+    let delay = 0;
+    let far = false;
+    for (let i = 0; i < 8; i++) {
+      const radius = Math.min(125, space * (.42 + Math.random() * .24));
+      const margin = space * (.3 + Math.random() * .4);
+      far = i % 2 === 0 ? Math.random() < .5 : !far;
+      const x = alongSides ? (far ? w - margin : margin) : w * (.15 + Math.random() * .7);
+      const y = alongSides ? h * (.16 + Math.random() * .6) : (far ? h - margin : margin);
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      launches.push({ x, y, radius, color, delay });
+      delay += .16 + Math.random() * .22;
+    }
     const start = performance.now();
-    const radius = Math.min(w * .23, h * .24, 126);
 
     function line(x, y, endX, endY, color, size) {
       ctx.strokeStyle = color;
@@ -359,25 +377,22 @@ const towerScore = (function () {
       const elapsed = (time - start) / 1000;
       ctx.clearRect(0, 0, w, h);
       ctx.lineCap = "round";
-      for (let i = 0; i < (win ? launches.length : 3); i++) {
-        const [left, top, delay] = launches[i];
-        const x = w * left;
-        const y = h * top;
+      for (let i = 0; i < launches.length; i++) {
+        const { x, y, radius, color, delay } = launches[i];
         const t = elapsed - delay;
         if (t < 0 || t > 1.5) continue;
-        const color = colors[i % colors.length];
         if (t < .25) {
           const rise = 1 - t * 4;
           ctx.globalAlpha = 1 - rise;
           line(x, y + rise * 100, x, y + rise * 128 + 8, color, 2);
-          line(x, y + rise * 100, x, y + rise * 100 + 1, win ? "#fff5c9" : color, 5);
+          line(x, y + rise * 100, x, y + rise * 100 + 1, "#fff5c9", 5);
           continue;
         }
         const age = (t - .25) / 1.25;
         const distance = radius * (1 - (1 - age) ** 3);
         if (age < .4) {
           ctx.globalAlpha = 1 - age / .4;
-          line(x, y, x, y + 1, win ? "#fff6cf" : color, 16);
+          line(x, y, x, y + 1, "#fff6cf", 16);
         }
         const fall = age * age * 74;
         ctx.globalAlpha = 1 - age * age;
@@ -389,10 +404,10 @@ const towerScore = (function () {
           const tail = Math.max(0, distance - 32 * (1 - age) ** 2);
           const px = x + dx * distance;
           const py = y + dy * distance + fall;
-          const spark = j % 2 === 1 ? (win ? "#fff2af" : "#df9a29") : color;
+          const spark = j % 2 === 1 ? "#fff2af" : color;
           line(x + dx * tail, y + dy * tail + fall - age * 10, px, py, spark, 2.5);
-          line(px, py, px, py + 1, win ? "#fff8d8" : spark, 3.5);
-          if (win && j % 2 === 0) {
+          line(px, py, px, py + 1, "#fff8d8", 3.5);
+          if (j % 2 === 0) {
             const starX = x + dx * distance * .38;
             const starY = y + dy * distance * .38 + fall * .55;
             const dot = 2 + Math.sin(age * 20 + j);
@@ -400,7 +415,7 @@ const towerScore = (function () {
           }
         }
       }
-      if (elapsed < (win ? 3.2 : 1.9)) requestAnimationFrame(draw);
+      if (elapsed < delay + 1.5) requestAnimationFrame(draw);
       else canvas.remove();
     }
     requestAnimationFrame(draw);
@@ -412,10 +427,11 @@ const towerScore = (function () {
       endLevel("time");
       return;
     }
-    data.run.attempt.scores.push(roundScore(points));
+    const total = roundScore(points);
+    data.run.attempt.scores.push(total);
     if (data.run.attempt.scores.length === 3) endLevel("played");
     else {
-      if (won) fireworks(section);
+      if (won) showRoundScore(round, total);
       updateRecord();
       save();
       updateTotal();
@@ -487,9 +503,9 @@ const towerScore = (function () {
     return panel;
   }
 
-  function animateTotal(number, total) {
+  function animateTotal(number, total, maximum = 300) {
     cancelAnimationFrame(countFrame);
-    number.parentElement.setAttribute("aria-label", total + " из 300 очков");
+    number.parentElement.setAttribute("aria-label", total + " из " + maximum + " очков");
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       number.textContent = total;
       return;
@@ -497,6 +513,7 @@ const towerScore = (function () {
     number.textContent = "0";
     let startTime;
     function count(time) {
+      if (!number.isConnected) return;
       if (startTime === undefined) startTime = time;
       const progress = Math.min(1, (time - startTime) / 750);
       number.textContent = Math.round(total * progress);
@@ -549,7 +566,7 @@ const towerScore = (function () {
       leave.textContent = "Выйти из просмотра";
     }
     dialog.show();
-    if (result.passed) fireworks(dialog);
+    if (result.passed) fireworks();
     for (const child of section.children) {
       if (child === dialog || child.inert) continue;
       covered.push(child);

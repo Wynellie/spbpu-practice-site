@@ -248,6 +248,74 @@ button:focus-visible {
   isolation: isolate;
 }
 
+:is(.stack-text, .drop-sentence, .grow-task):has(.round-summary) {
+  background: #245844;
+}
+
+.round-summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: white;
+  font-weight: bold;
+  font-size: 15px;
+}
+
+.round-summary strong {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.round-check {
+  width: 20px;
+  line-height: 20px;
+  text-align: center;
+  background: #ffda7c;
+  color: #244535;
+  border-radius: 50%;
+}
+
+.round-summary::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: var(--earned);
+  height: 3px;
+  border-radius: 2px;
+  background: #ffda7c;
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .round-summary::after {
+    animation: round-fill .75s linear;
+  }
+
+  .round-check {
+    animation: check-in .5s ease-out;
+  }
+}
+
+@keyframes round-fill {
+  from { transform: scaleX(0); }
+}
+
+@keyframes check-in {
+  0% { transform: scale(.2) rotate(-35deg); }
+  60% { transform: scale(1.25) rotate(8deg); }
+  100% { transform: none; }
+}
+
+@media (max-width: 430px) {
+  .round-summary {
+    gap: 5px;
+    font-size: 13px;
+  }
+}
+
 .game-score-dialog[open] {
   position: absolute;
   inset: 0;

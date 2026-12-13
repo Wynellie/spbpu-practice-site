@@ -164,22 +164,25 @@ function makeRow(boardPart, title, range, pins = [], word = "") {
 
 function showHint(tiers, active) {
   if (active === tiers.length) {
+    hint.parentElement.classList.remove("pins-covered");
     hint.textContent = planIndex === plans.length - 1 ? "Готово!" : "Башня готова! Нажми Enter для следующего раунда.";
     return;
   }
   const pins = tiers[active].pins;
   const support = placed[active - 1] || foundation;
   const required = [Math.min(draft[0], ...pins), Math.max(draft[1], ...pins)];
+  const covered = pins.every(pin => covers(draft, pin));
+  hint.parentElement.classList.toggle("pins-covered", covered && supportFits(draft, support));
   if (!supportFits(required, support)) {
     hint.textContent = "Ярусу не хватает опоры. Нажми Backspace, чтобы отменить ход.";
   } else if (width(required) - width(draft) > stock) {
     hint.textContent = "Не хватает клеток. Нажми Backspace, чтобы вернуть их в запас.";
-  } else if (!pins.every(pin => covers(draft, pin))) {
+  } else if (!covered) {
     hint.textContent = "Закрой обе точки в жёлтом ряду. Одно нажатие ← или → добавляет клетку.";
-  } else if (active < tiers.length - 1) {
-    hint.textContent = "Точки закрыты. Проверь опору для верхних ярусов и нажми Enter.";
   } else {
-    hint.textContent = "Обе точки закрыты. Нажми Enter или «Поставить».";
+    hint.textContent = active < tiers.length - 1
+      ? "Точки закрыты. Ярусы выше не должны выступать за края. Enter — поставить."
+      : "Точки закрыты. Нажми Enter, чтобы завершить башню.";
   }
 }
 
@@ -276,12 +279,13 @@ function place() {
   const next = plan.tiers[placed.length];
   if (!next) {
     const points = roundPoints();
-    statusLine.textContent = "Башня собрана. Заработано: " + points + " из 100. Осталось клеток: " + stock + ".";
+    statusLine.textContent = plan.sentence;
+    draw();
     towerScore.finish("grow", planIndex, points);
-  } else {
-    draft = next.seed.slice();
-    statusLine.textContent = "Ярус поставлен. Следующий должен быть уже и не выступать за края.";
+    return;
   }
+  draft = next.seed.slice();
+  statusLine.textContent = "Ярус поставлен. Следующий должен быть уже и не выступать за края.";
   draw();
 }
 
