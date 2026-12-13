@@ -172,12 +172,13 @@
   }
 
   function prepareBlocks() {
-    const step = Math.floor((baseWidth - 12) / story.length);
+    const step = (baseWidth - 12) / (story.length + 1.5);
+    let width = baseWidth;
     return story.map((word, i) => {
-      const width = baseWidth - step * (i + 1);
-      const small = width + Math.floor(Math.random() * 2);
-      const large = small + 3;
-      const tooWide = width + step + 5;
+      const tooWide = Math.round(width) + 15;
+      width -= step * (i === 0 ? 2 : i === 1 ? 1.5 : 1);
+      const small = Math.round(width);
+      const large = small + 2;
       const plain = word.toLowerCase().replace(/[.,!?]+$/g, "");
       const wrong = similar[plain] || decoys[Math.floor(Math.random() * decoys.length)];
       return [
