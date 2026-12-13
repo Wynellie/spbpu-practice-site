@@ -44,7 +44,7 @@
 
 .stack-world {
   position: absolute;
-  inset: 0 35px 52px;
+  inset: 0 35px 62px;
   max-width: 420px;
   margin-inline: auto;
   transform: skewY(16deg);
@@ -59,7 +59,7 @@
 .stack-word-tag {
   position: absolute;
   z-index: 1;
-  bottom: min(var(--word-floor), calc(100% - 80px));
+  bottom: var(--word-floor);
   left: clamp(var(--tag-half), var(--word-center), calc(100% - var(--tag-half)));
   width: max-content;
   max-width: 132px;
@@ -124,27 +124,35 @@
   transform: translateY(-23px);
 }
 
-.stack-offcut {
+.stack-falling {
   pointer-events: none;
-  animation: stack-fall 0.5s ease-in forwards;
+  animation: stack-fall .6s ease-in forwards;
 }
 
 @keyframes stack-fall {
-  to { transform: translateY(145px) rotate(27deg); opacity: 0; }
+  from { transform: translateY(-23px); }
+  to { transform: translateY(230px) rotate(23deg); opacity: 0; }
+}
+
+#stack-sizes {
+  position: absolute;
+  bottom: 7px;
+  left: 10px;
+  margin: 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
 
 .stack-event {
   position: absolute;
   z-index: 1;
   top: 9px;
+  right: 9px;
   margin: 0;
   padding: 4px 8px;
-  border: 1px solid #ccd3d5;
+  border: 1px solid #9ebfae;
   border-radius: 4px;
-  background: #fff;
   font-size: 14px;
-  right: 9px;
-  border-color: #9ebfae;
   background: #dfede5;
 }
 
@@ -203,13 +211,23 @@
 }
 
 @media (max-width: 420px) {
+  #stack-sizes, .stack-event {
+    font-size: 12px;
+  }
+
+  .stack-event {
+    top: 4px;
+    right: 4px;
+    padding: 2px 4px;
+  }
+
   .stack-controls button span {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stack-offcut {
+  .stack-falling {
     animation-duration: 0.01s;
   }
 }
@@ -234,8 +252,12 @@
   }
 
   .stack-world {
-    bottom: 42px;
-    transform: scale(.83) skewY(16deg);
+    bottom: 50px;
+    transform: scale(.8) skewY(16deg);
+  }
+
+  .stack-platform span {
+    font-size: 15px;
   }
 
   .stack-controls button {

@@ -166,30 +166,19 @@ function showHint(tiers, active) {
     hint.textContent = planIndex === plans.length - 1 ? "Готово!" : "Готово! Нажми «Следующий раунд».";
     return;
   }
-  let left = foundation[1];
-  let right = foundation[0];
-  let minimum = 0;
-  for (let i = tiers.length - 1; i >= active; i--) {
-    const tier = tiers[i];
-    const range = i === active ? draft : tier.seed;
-    left = Math.min(left, range[0], ...tier.pins);
-    right = Math.max(right, range[1], ...tier.pins);
-    minimum = Math.max(minimum + 1, right - left + 1);
-  }
+  const pins = tiers[active].pins;
   const support = placed[active - 1] || foundation;
-  if (left < support[0] || right > support[1] || minimum >= width(support)) {
-    hint.textContent = "Нажми «Отменить ход» и расширь нижний ярус для опоры.";
-  } else if (minimum - width(draft) > stock) {
-    hint.textContent = "Не хватает клеток. Отмени лишние шаги или выбери другой вариант.";
-  } else if (left < draft[0] || right > draft[1]) {
-    const steps = [];
-    if (left < draft[0]) steps.push("← влево × " + (draft[0] - left));
-    if (right > draft[1]) steps.push("→ вправо × " + (right - draft[1]));
-    hint.textContent = "Нажми " + steps.join(", затем ");
-  } else if (width(draft) < minimum) {
-    hint.textContent = "Для опоры добавь ещё клетку " + (left > support[0] ? "слева ←" : "справа →");
+  const required = [Math.min(draft[0], ...pins), Math.max(draft[1], ...pins)];
+  if (!supportFits(required, support)) {
+    hint.textContent = "Ярусу не хватает опоры. Можно вернуться назад кнопкой «Отменить ход».";
+  } else if (width(required) - width(draft) > stock) {
+    hint.textContent = "Не хватает клеток. При отмене хода они вернутся в запас.";
+  } else if (!pins.every(pin => covers(draft, pin))) {
+    hint.textContent = "Накрой блоком обе точки в жёлтом ряду. Они станут зелёными.";
+  } else if (active < tiers.length - 1) {
+    hint.textContent = "Точки закрыты. Поместятся ли на этом ярусе все верхние ряды?";
   } else {
-    hint.textContent = "Ярус готов. Нажми Enter или «Поставить».";
+    hint.textContent = "Обе точки закрыты. Нажми Enter или «Поставить».";
   }
 }
 
@@ -289,10 +278,7 @@ function place() {
     towerScore.finish("grow", planIndex, points);
   } else {
     draft = next.seed.slice();
-    const required = [Math.min(draft[0], ...next.pins), Math.max(draft[1], ...next.pins)];
-    statusLine.textContent = supportFits(required, placed[active])
-      ? "Ярус поставлен. Переходи к следующему."
-      : "Следующему ярусу не хватает опоры. Отмени установку и расширь ярус ниже.";
+    statusLine.textContent = "Ярус поставлен. Следующий должен быть уже и не выступать за края.";
   }
   draw();
 }
@@ -315,7 +301,7 @@ function start() {
   moveHistory = [];
   stock = plan.stock - planIndex + settings.growStock;
   penalties = 0;
-  statusLine.textContent = "Начни снизу. Зелёная точка уже закрыта, жёлтую нужно накрыть.";
+  statusLine.textContent = "Строй снизу вверх. Каждый ярус должен быть уже нижнего и не выступать за края.";
   draw();
 }
 

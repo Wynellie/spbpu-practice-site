@@ -292,61 +292,108 @@ button:focus-visible {
 
 .game-fireworks span {
   position: absolute;
-  left: 18%;
-  top: 24%;
-  color: #d67532;
-  animation: game-burst 1.15s ease-out both;
+  left: 16%;
+  top: 27%;
+  color: #da623e;
+  animation: game-burst 1.15s ease-out var(--delay, 0s) both;
 }
 
-.game-fireworks span::before,
+.game-fireworks i {
+  --radius: 92px;
+  position: absolute;
+  width: 4px;
+  height: 27px;
+  border-radius: 4px;
+  background: currentColor;
+  animation: game-spark 1.15s ease-out var(--delay, 0s) both;
+}
+
+.game-fireworks i::after {
+  content: "";
+  position: absolute;
+  top: 33px;
+  left: -1px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
 .game-fireworks span::after {
   content: "";
   position: absolute;
-  width: 9px;
-  height: 9px;
-  border-radius: 2px;
-  background: currentColor;
-  box-shadow: 0 -70px, 49px -49px, 70px 0, 49px 49px,
-    0 70px, -49px 49px, -70px 0, -49px -49px;
+  width: 40px;
+  height: 40px;
+  left: -18px;
+  top: -7px;
+  background: #fff5b3;
+  clip-path: polygon(50% 0, 60% 39%, 100% 50%, 60% 61%, 50% 100%, 40% 61%, 0 50%, 40% 39%);
 }
 
-.game-fireworks span::after {
-  transform: rotate(22.5deg) scale(.67);
-  color: #ffda75;
+.game-fireworks i:nth-child(even) {
+  --radius: 55px;
+  color: #ffb82e;
+}
+
+.game-fireworks i:nth-child(4n) {
+  --radius: 80px;
+  color: #fffbea;
 }
 
 .game-fireworks span:nth-child(2) {
-  left: 81%;
-  top: 30%;
-  color: #296858;
-  animation-delay: .24s;
+  left: 84%;
+  top: 36%;
+  color: #217765;
+  --delay: .2s;
 }
 
 .game-fireworks span:nth-child(3) {
-  left: 48%;
-  top: 15%;
-  color: #4270a2;
-  animation-delay: .5s;
+  left: 50%;
+  top: 16%;
+  color: #3c72ab;
+  --delay: .4s;
 }
 
 .game-fireworks span:nth-child(4) {
-  left: 22%;
-  top: 76%;
-  color: #4270a2;
-  animation-delay: .75s;
+  left: 19%;
+  top: 70%;
+  color: #3c72ab;
+  --delay: .85s;
 }
 
 .game-fireworks span:nth-child(5) {
-  left: 77%;
-  top: 78%;
-  color: #b35344;
-  animation-delay: 1s;
+  left: 79%;
+  top: 73%;
+  color: #c35359;
+  --delay: 1.1s;
+}
+
+@media (max-width: 550px) {
+  .game-fireworks span {
+    scale: .76;
+    top: 18%;
+  }
+
+  .game-fireworks span:nth-child(2) {
+    top: 19%;
+  }
+
+  .game-fireworks span:nth-child(4), .game-fireworks span:nth-child(5) {
+    top: 77%;
+  }
 }
 
 @keyframes game-burst {
-  0% { opacity: 0; transform: scale(.1); }
-  12%, 63% { opacity: 1; }
-  100% { opacity: 0; transform: translateY(28px) rotate(25deg) scale(1.6); }
+  0% { opacity: 0; transform: translateY(60px) scale(.05); }
+  14% { opacity: 1; transform: scale(.2); }
+  44% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: translateY(36px) scale(1.05); }
+}
+
+@keyframes game-spark {
+  0%, 14% { transform: rotate(var(--angle)) scale(.2); }
+  37% { transform: rotate(var(--angle)) translateY(calc(var(--radius) * .65)); }
+  100% { transform: rotate(var(--angle)) translateY(var(--radius)) scaleY(.18); }
 }
 
 .game-score-card h2 {

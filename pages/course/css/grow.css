@@ -23,7 +23,11 @@
 }
 
 .grow-guide {
-  margin-bottom: 7px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 20px;
+  margin-bottom: 9px;
+  padding: 3px 0;
 }
 
 .grow-guide kbd {
@@ -158,6 +162,14 @@
   background: #355d43;
 }
 
+.grow-active .grow-pin::before {
+  box-shadow: 0 0 0 2px white;
+}
+
+.grow-future .grow-pin {
+  opacity: .6;
+}
+
 .grow-status {
   min-height: 1.5em;
   margin: 6px 0 4px;
@@ -218,6 +230,15 @@
 }
 
 @media (max-width: 480px) {
+  .grow-guide {
+    gap: 5px 10px;
+    font-size: 13px;
+  }
+
+  .grow-guide kbd {
+    font-size: 13px;
+  }
+
   .grow-row {
     grid-template-rows: 32px;
   }

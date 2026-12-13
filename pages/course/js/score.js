@@ -324,8 +324,15 @@ const towerScore = (function () {
     const show = document.createElement("div");
     show.className = "game-fireworks";
     show.setAttribute("aria-hidden", "true");
-    for (let i = 0; i < 5; i++) {
-      show.appendChild(document.createElement("span"));
+    const count = host === section ? 3 : 5;
+    for (let i = 0; i < count; i++) {
+      const burst = document.createElement("span");
+      for (let j = 0; j < 16; j++) {
+        const spark = document.createElement("i");
+        spark.style.setProperty("--angle", j * 360 / 16 + "deg");
+        burst.appendChild(spark);
+      }
+      show.appendChild(burst);
     }
     host.prepend(show);
     setTimeout(() => show.remove(), 3000);

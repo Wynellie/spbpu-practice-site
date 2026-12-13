@@ -37,7 +37,12 @@
   const eventLabel = document.getElementById("stack-event");
   const message = document.getElementById("stack-message");
 
+  const baseWidth = 84;
+  const sizes = document.getElementById("stack-sizes");
   let layers = [];
+  let choices = [];
+  let choice = 0;
+  let wideAt = 0;
   let moving;
   let chapter = 0;
   let chapters = [];
@@ -122,7 +127,7 @@
 
   function drawScene() {
     layerBox.replaceChildren();
-    const visible = layers.slice(-6);
+    const visible = layers.slice(-5);
     for (let i = 0; i < visible.length; i++) {
       layerBox.appendChild(makeBlock(visible[i], i));
     }
@@ -136,11 +141,11 @@
     fitLayerLabels();
   }
 
-  function dropEdge(overhang) {
-    const piece = makeBlock(overhang, Math.min(layers.length, 6) - 1);
-    piece.classList.add("stack-offcut");
+  function dropBlock() {
+    const piece = moving.element;
+    piece.className = "stack-platform stack-falling";
     piece.onanimationend = function () { piece.remove(); };
-    layerBox.appendChild(piece);
+    world.appendChild(piece);
   }
 
   function animate(time) {
@@ -165,20 +170,46 @@
     frame = requestAnimationFrame(animate);
   }
 
-  function deal(allowDecoy) {
-    const top = layers[layers.length - 1];
-    const fake = allowDecoy && Math.random() < difficulty[chapter].decoyChance;
+  function prepareBlocks() {
+    const step = Math.floor((baseWidth - 12) / story.length);
+    return story.map((word, i) => {
+      const width = baseWidth - step * (i + 1);
+      const small = width + Math.floor(Math.random() * 2);
+      const large = small + 3;
+      const tooWide = width + step + 5;
+      const plain = word.toLowerCase().replace(/[.,!?]+$/g, "");
+      const wrong = similar[plain] || decoys[Math.floor(Math.random() * decoys.length)];
+      return [
+        { word, width: small },
+        { word, width: tooWide },
+        { word, width: large },
+        { word: wrong, width: small }
+      ];
+    });
+  }
+
+  function deal(first) {
+    if (first) {
+      choice = Math.random() < 0.5 ? 0 : 2;
+      if (wordIndex === wideAt) choice = 1;
+      else if (wordIndex > 0 && Math.random() < difficulty[chapter].decoyChance) choice++;
+    } else {
+      choice = (choice + 1) % choices[wordIndex].length;
+    }
+    showBlock();
+  }
+
+  function showBlock() {
+    const block = choices[wordIndex][choice];
     const fromLeft = Math.random() < 0.5;
-    const word = story[wordIndex];
-    const plainWord = word.toLowerCase().replace(/^[«"]|[»":,.!?]+$/g, "");
     moving = {
-      left: fromLeft ? 0 : 100 - top.width,
-      width: top.width,
+      left: fromLeft ? 0 : 100 - block.width,
+      width: block.width,
       direction: fromLeft ? 1 : -1,
-      word: fake ? (similar[plainWord] || decoys[Math.floor(Math.random() * decoys.length)]) : word,
-      color: colors[wordIndex % colors.length],
-      fake: fake
+      word: block.word,
+      color: colors[wordIndex % colors.length]
     };
+    sizes.textContent = "Ширина блока " + moving.width + " · опоры " + layers[layers.length - 1].width;
     currentWord.textContent = moving.word;
     drawScene();
     updateHud();
@@ -189,6 +220,7 @@
     cancelAnimationFrame(frame);
     frame = 0;
     moving = null;
+    sizes.textContent = "";
     currentWord.hidden = true;
     placeButton.disabled = true;
     skipButton.disabled = true;
@@ -218,7 +250,8 @@
     if (!last && towerScore.isActive()) nextTimer = setTimeout(advance, won ? 1600 : 2100);
   }
 
-  function loseLife(text) {
+  function loseLife(text, retry = false) {
+    dropBlock();
     const fine = difficulty[chapter].fine + settings.stackFine;
     penalty += fine;
     lives--;
@@ -229,41 +262,46 @@
       finish(note + " Жизни закончились.");
     } else {
       message.textContent = note;
-      deal(false);
+      if (retry) showBlock();
+      else deal(false);
     }
   }
 
   function place() {
     if (!moving) return;
-    if (moving.fake) {
-      loseLife("Это лишнее слово. Потеряна жизнь.");
+    const top = layers[layers.length - 1];
+    if (moving.word !== story[wordIndex]) {
+      loseLife("Лишнее слово.");
+      return;
+    }
+    if (moving.width >= top.width) {
+      loseLife("Блок слишком широкий. Такой блок нужно пропускать.");
       return;
     }
 
-    const top = layers[layers.length - 1];
-    const left = Math.max(top.left, moving.left);
-    const right = Math.min(top.left + top.width, moving.left + moving.width);
-    if (right <= left) {
+    const gap = top.width - moving.width;
+    const offset = moving.left - top.left;
+    if (offset + moving.width <= 0 || offset >= top.width) {
+      dropBlock();
       const fine = difficulty[chapter].fine + settings.stackFine;
       penalty += fine;
       finish("Промах. Собрано слов: " + wordIndex + ". Штраф: −" + fine + " очков.");
       return;
     }
+    if (offset < 0 || offset > gap) {
+      loseLife("Край выступает за опору. Попробуй ещё раз.", true);
+      return;
+    }
 
-    const perfect = Math.abs(moving.left - top.left) <= difficulty[chapter].tolerance;
-    const overhang = {
-      left: moving.left < top.left ? moving.left : right,
-      width: moving.width - (right - left),
-      word: "",
-      color: moving.color
-    };
+    const error = Math.abs(offset - gap / 2);
+    const perfect = error <= difficulty[chapter].tolerance;
     layers.push({
-      left: perfect ? top.left : left,
-      width: perfect ? top.width : right - left,
+      left: moving.left,
+      width: moving.width,
       word: moving.word,
       color: moving.color
     });
-    quality += perfect ? 1 : (right - left) / moving.width;
+    quality += perfect ? 1 : 1 - error / gap;
     wordIndex++;
     streak = perfect ? streak + 1 : 0;
     let note = perfect ? "Точное попадание!" : "Слово на башне.";
@@ -279,17 +317,12 @@
       message.textContent = note;
       deal(true);
     }
-    if (!perfect) dropEdge(overhang);
   }
 
   function skip() {
     if (!moving) return;
     cancelHold();
-    if (!moving.fake) {
-      loseLife("Это слово было нужно. Потеряна жизнь.");
-      return;
-    }
-    message.textContent = "Лишнее слово пропущено.";
+    message.textContent = "Блок пропущен.";
     deal(false);
   }
 
@@ -307,7 +340,9 @@
     clearTimeout(nextTimer);
     cancelHold();
     story = chapters[chapter];
-    layers = [{ left: 22, width: 56, word: "", color: "#526584" }];
+    choices = prepareBlocks();
+    wideAt = 1 + Math.floor(Math.random() * 2);
+    layers = [{ left: (100 - baseWidth) / 2, width: baseWidth, word: "", color: "#526584" }];
     wordIndex = 0;
     quality = 0;
     penalty = 0;
