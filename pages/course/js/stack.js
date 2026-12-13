@@ -128,15 +128,16 @@
 
   function drawScene() {
     layerBox.replaceChildren();
-    const visible = layers.slice(-5);
-    for (let i = 0; i < visible.length; i++) {
-      layerBox.appendChild(makeBlock(visible[i], i));
+    const top = Math.min(layers.length, 5);
+    const shift = layers.length - top;
+    for (let i = 0; i < layers.length; i++) {
+      layerBox.appendChild(makeBlock(layers[i], i - shift));
     }
     if (moving) {
-      moving.element = makeBlock(moving, visible.length);
+      moving.element = makeBlock(moving, top);
       moving.element.classList.add("stack-moving");
       layerBox.appendChild(moving.element);
-      currentWord.style.setProperty("--word-floor", (visible.length * 29 + 76) + "px");
+      currentWord.style.setProperty("--word-floor", (top * 29 + 76) + "px");
       movePlatform();
     }
     fitLayerLabels();
@@ -325,6 +326,7 @@
     if (!moving) return;
     cancelHold();
     message.textContent = "Блок пропущен.";
+    dropBlock();
     deal(false);
   }
 

@@ -131,7 +131,7 @@
 
 @keyframes stack-fall {
   from { transform: translateY(-23px); }
-  to { transform: translateY(230px) rotate(23deg); opacity: 0; }
+  to { transform: translateY(450px) rotate(12deg); }
 }
 
 #stack-sizes {
