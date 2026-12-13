@@ -173,7 +173,7 @@ button.drop-target {
   gap: 6px;
 }
 
-@media (max-width: 610px) {
+@media (max-width: 374px) {
   .drop-layout {
     grid-template-columns: 1fr;
     gap: 8px;
@@ -202,4 +202,40 @@ button.drop-target {
 
 .drop-still button.drop-falling {
   position: relative;
+}
+
+@media (max-height: 760px), (max-width: 650px) {
+  .drop-game {
+    margin: 6px 0;
+    padding: 8px;
+  }
+
+  .drop-game h3 {
+    margin-bottom: 3px;
+  }
+
+  .drop-sentence {
+    min-height: 0;
+    padding: 5px 8px;
+    margin-bottom: 5px;
+  }
+
+  .drop-status, .drop-game > p {
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 375px) and (max-width: 540px) {
+  .drop-layout {
+    gap: 6px;
+    grid-template-columns: minmax(0, 1fr) 116px;
+  }
+
+  .drop-tower {
+    padding: 4px;
+  }
+
+  .drop-tower, .drop-rain {
+    height: 282px;
+  }
 }

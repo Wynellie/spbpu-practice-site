@@ -76,6 +76,7 @@ const planText = document.getElementById("grow-plan");
 const stockText = document.getElementById("grow-stock");
 const scoreText = document.getElementById("grow-score");
 const sentence = document.getElementById("grow-sentence");
+const hint = document.getElementById("grow-hint");
 const statusLine = document.getElementById("grow-status");
 const growLeft = document.getElementById("grow-left");
 const growRight = document.getElementById("grow-right");
@@ -160,6 +161,38 @@ function makeRow(boardPart, title, range, pins = [], word = "") {
   return row;
 }
 
+function showHint(tiers, active) {
+  if (active === tiers.length) {
+    hint.textContent = planIndex === plans.length - 1 ? "Готово!" : "Готово! Нажми «Следующий раунд».";
+    return;
+  }
+  let left = foundation[1];
+  let right = foundation[0];
+  let minimum = 0;
+  for (let i = tiers.length - 1; i >= active; i--) {
+    const tier = tiers[i];
+    const range = i === active ? draft : tier.seed;
+    left = Math.min(left, range[0], ...tier.pins);
+    right = Math.max(right, range[1], ...tier.pins);
+    minimum = Math.max(minimum + 1, right - left + 1);
+  }
+  const support = placed[active - 1] || foundation;
+  if (left < support[0] || right > support[1] || minimum >= width(support)) {
+    hint.textContent = "Нажми «Отменить ход» и расширь нижний ярус для опоры.";
+  } else if (minimum - width(draft) > stock) {
+    hint.textContent = "Не хватает клеток. Отмени лишние шаги или выбери другой вариант.";
+  } else if (left < draft[0] || right > draft[1]) {
+    const steps = [];
+    if (left < draft[0]) steps.push("← влево × " + (draft[0] - left));
+    if (right > draft[1]) steps.push("→ вправо × " + (right - draft[1]));
+    hint.textContent = "Нажми " + steps.join(", затем ");
+  } else if (width(draft) < minimum) {
+    hint.textContent = "Для опоры добавь ещё клетку " + (left > support[0] ? "слева ←" : "справа →");
+  } else {
+    hint.textContent = "Ярус готов. Нажми Enter или «Поставить».";
+  }
+}
+
 function draw() {
   const plan = plans[planIndex];
   const words = plan.sentence.split(" ");
@@ -199,6 +232,7 @@ function draw() {
     " · Ярусы " + active + " из " + plan.tiers.length;
   stockText.textContent = "Запас клеток: " + stock;
   scoreText.textContent = "Очки: " + roundPoints() + " из 100 · штраф: " + penalties;
+  showHint(plan.tiers, active);
   const playable = canPlayRound();
   growLeft.disabled = growRight.disabled = !playable || stock === 0;
   placeButton.disabled = resetButton.disabled = !playable;
@@ -257,7 +291,7 @@ function place() {
     draft = next.seed.slice();
     const required = [Math.min(draft[0], ...next.pins), Math.max(draft[1], ...next.pins)];
     statusLine.textContent = supportFits(required, placed[active])
-      ? "Ярус поставлен. Теперь расширяй следующий."
+      ? "Ярус поставлен. Переходи к следующему."
       : "Следующему ярусу не хватает опоры. Отмени установку и расширь ярус ниже.";
   }
   draw();
@@ -281,12 +315,17 @@ function start() {
   moveHistory = [];
   stock = plan.stock - planIndex + settings.growStock;
   penalties = 0;
-  statusLine.textContent = "Начни с нижнего жёлтого ряда. Точки в верхних рядах понадобятся позже.";
+  statusLine.textContent = "Начни снизу. Зелёная точка уже закрыта, жёлтую нужно накрыть.";
   draw();
 }
 
 growLeft.onclick = () => grow("left");
 growRight.onclick = () => grow("right");
+for (const button of [growLeft, growRight, undoButton, resetButton]) {
+  button.addEventListener("click", event => {
+    if (event.detail) board.focus({ preventScroll: true });
+  });
+}
 placeButton.onclick = place;
 undoButton.onclick = undo;
 resetButton.onclick = function () {
@@ -304,18 +343,15 @@ nextButton.onclick = function () {
 
 document.addEventListener("keydown", function (event) {
   if (!towerScore.isActive() || towerScore.isOpen() || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  if (event.key === "ArrowLeft") {
+  if (["ArrowLeft", "ArrowRight", "Backspace"].includes(event.key)) {
     event.preventDefault();
-    grow("left");
-  } else if (event.key === "ArrowRight") {
-    event.preventDefault();
-    grow("right");
-  } else if (event.key === "Backspace") {
-    event.preventDefault();
-    undo();
+    if (event.repeat) return;
+    board.focus({ preventScroll: true });
+    if (event.key === "Backspace") undo();
+    else grow(event.key === "ArrowLeft" ? "left" : "right");
   } else if (event.key === "Enter" && !event.target.closest("a, button")) {
     event.preventDefault();
-    place();
+    if (!event.repeat) place();
   }
 });
 

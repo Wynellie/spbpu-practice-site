@@ -243,7 +243,7 @@ button:focus-visible {
   color: #a24a33;
 }
 
-.game-score-host {
+.stack-round, .drop-game, .grow-game {
   position: relative;
   isolation: isolate;
 }
@@ -268,6 +268,7 @@ button:focus-visible {
 
 .game-score-card {
   position: relative;
+  z-index: 3;
   width: min(100%, 295px);
   padding: 16px;
   border: 1px solid #aeb8b3;
@@ -278,58 +279,74 @@ button:focus-visible {
 }
 
 .game-score-dialog[open] .game-score-card {
-  animation: game-score-in 0.16s ease-out both;
+  animation: game-score-in .38s ease-out both;
 }
 
 .game-fireworks {
   position: absolute;
   inset: 0;
+  z-index: 2;
   overflow: hidden;
   pointer-events: none;
 }
 
 .game-fireworks span {
   position: absolute;
-  top: 21%;
-  left: 19%;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  color: #f0c77c;
-  box-shadow: 0 -29px, 22px -21px, 29px 0, 20px 21px,
-    0 29px, -21px 20px, -29px 0, -20px -20px;
-  opacity: 0;
+  left: 18%;
+  top: 24%;
+  color: #d67532;
+  animation: game-burst 1.15s ease-out both;
+}
+
+.game-fireworks span::before,
+.game-fireworks span::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: currentColor;
+  box-shadow: 0 -70px, 49px -49px, 70px 0, 49px 49px,
+    0 70px, -49px 49px, -70px 0, -49px -49px;
+}
+
+.game-fireworks span::after {
+  transform: rotate(22.5deg) scale(.67);
+  color: #ffda75;
 }
 
 .game-fireworks span:nth-child(2) {
-  top: 25%;
-  left: 78%;
-  color: #a4d5c1;
+  left: 81%;
+  top: 30%;
+  color: #296858;
+  animation-delay: .24s;
 }
 
 .game-fireworks span:nth-child(3) {
-  top: 77%;
-  left: 70%;
-  color: #b7c8e7;
+  left: 48%;
+  top: 15%;
+  color: #4270a2;
+  animation-delay: .5s;
 }
 
-.game-score-dialog[open] .game-fireworks span {
-  animation: game-burst 1s ease-out both;
+.game-fireworks span:nth-child(4) {
+  left: 22%;
+  top: 76%;
+  color: #4270a2;
+  animation-delay: .75s;
 }
 
-.game-score-dialog[open] .game-fireworks span:nth-child(2) {
-  animation-delay: 0.14s;
-}
-
-.game-score-dialog[open] .game-fireworks span:nth-child(3) {
-  animation-delay: 0.27s;
+.game-fireworks span:nth-child(5) {
+  left: 77%;
+  top: 78%;
+  color: #b35344;
+  animation-delay: 1s;
 }
 
 @keyframes game-burst {
-  0% { opacity: 0; transform: scale(0.1); }
-  22% { opacity: 1; }
-  65% { opacity: 0.85; }
-  100% { opacity: 0; transform: scale(1.7); }
+  0% { opacity: 0; transform: scale(.1); }
+  12%, 63% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(28px) rotate(25deg) scale(1.6); }
 }
 
 .game-score-card h2 {
@@ -385,8 +402,9 @@ button:focus-visible {
 }
 
 @keyframes game-score-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from { opacity: 0; transform: translateY(20px) scale(.87); }
+  70% { transform: translateY(-3px) scale(1.03); }
+  to { opacity: 1; transform: none; }
 }
 
 .score-table {
@@ -449,9 +467,121 @@ button:focus-visible {
   border-top: 1px solid #d5dad9;
 }
 
-@media (max-width: 420px) {
+.score-total,
+#score-progress {
+  overflow-wrap: anywhere;
+}
+
+@media (max-height: 850px), (max-width: 650px) {
+  .page-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 12px;
+    padding: 6px 0;
+  }
+
+  .page-heading h1 {
+    font-size: 21px;
+  }
+
+  .page-heading > * {
+    margin: 0;
+  }
+
+  .mode-nav {
+    gap: 4px 11px;
+    padding-bottom: 5px;
+    margin-bottom: 5px;
+  }
+
+  .score-total,
+  .game-rules,
+  .grow-guide {
+    margin-bottom: 5px;
+  }
+
+  .game-rules, .grow-guide {
+    font-size: 14px;
+  }
+
+  .level-controls {
+    margin-bottom: 5px;
+    padding-bottom: 4px;
+  }
+
+  .page-heading .course-return {
+    margin-bottom: 0;
+  }
+
+  .site-footer {
+    margin-top: 12px;
+  }
+}
+
+@media (min-width: 651px) and (max-height: 850px) {
+  .campaign-levels {
+    margin-top: 8px;
+  }
+
+  .campaign-levels li {
+    padding: 7px;
+  }
+
+  #player-form {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    column-gap: 12px;
+    width: 500px;
+    margin-top: 14px;
+  }
+
+  #player-form label {
+    grid-row: 1;
+  }
+
+  .start-actions,
+  #player-message {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 751px) and (max-height: 620px) {
+  .page-heading {
+    padding: 2px 0;
+  }
+
+  .mode-nav {
+    padding-block: 0 3px;
+  }
+
   .level-controls button {
-    margin-left: 0;
+    padding-block: 3px;
+  }
+}
+
+@media (max-width: 650px) {
+  .page-heading h1 {
+    order: 1;
+    width: 100%;
+  }
+
+  .page-heading p {
+    text-align: right;
+  }
+
+  .level-controls span {
+    order: 1;
+    width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .score-table th,
+  .score-table td {
+    padding: 8px 4px;
+    font-size: 13px;
   }
 }
 

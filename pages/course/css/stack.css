@@ -197,15 +197,8 @@
 }
 
 @media (max-width: 650px) {
-  .stack-round {
-    padding: 9px;
-  }
-  .stack-scene {
-    height: 340px;
-  }
   .stack-world {
     inset-inline: 12px 31px;
-    bottom: 38px;
   }
 }
 
@@ -218,5 +211,41 @@
 @media (prefers-reduced-motion: reduce) {
   .stack-offcut {
     animation-duration: 0.01s;
+  }
+}
+
+@media (max-height: 850px), (max-width: 650px) {
+  .stack-round {
+    padding: 8px;
+  }
+
+  .stack-text {
+    min-height: 0;
+    padding: 5px 8px;
+    margin-bottom: 4px;
+  }
+
+  .stack-progress, .stack-scene {
+    margin-bottom: 6px;
+  }
+
+  .stack-scene {
+    height: clamp(302px, 46vh, 370px);
+  }
+
+  .stack-world {
+    bottom: 42px;
+    transform: scale(.83) skewY(16deg);
+  }
+
+  .stack-controls button {
+    padding: 5px 8px;
+    font-size: 14px;
+  }
+
+  #stack-message {
+    min-height: 0;
+    margin: 5px 0;
+    font-size: 14px;
   }
 }

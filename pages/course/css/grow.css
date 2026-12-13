@@ -22,7 +22,30 @@
   font-variant-numeric: tabular-nums;
 }
 
+.grow-guide {
+  margin-bottom: 7px;
+}
+
+.grow-guide kbd {
+  padding: 1px 5px;
+  border: 1px solid #aeb8b3;
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  background: white;
+  font: bold 15px var(--course-font);
+  white-space: nowrap;
+}
+
+.grow-hint {
+  padding: 7px 10px;
+  margin: 8px 0;
+  background: #fff1ca;
+  border-left: 4px solid #cf942c;
+  font-weight: bold;
+}
+
 .grow-rules {
+  margin-top: 10px;
   color: #485153;
   font-size: 14px;
 }
@@ -136,8 +159,8 @@
 }
 
 .grow-status {
-  min-height: 3em;
-  margin: 10px 0 5px;
+  min-height: 1.5em;
+  margin: 6px 0 4px;
   color: #485153;
 }
 
@@ -146,6 +169,12 @@
   flex-wrap: wrap;
   gap: 7px;
   margin-top: 7px;
+}
+
+#grow-next:not([hidden]) {
+  order: -1;
+  background: #455e51;
+  color: white;
 }
 
 .grow-game .grow-primary {
@@ -159,7 +188,36 @@
   cursor: default;
 }
 
-@media (max-width: 430px) {
+@media (max-height: 760px), (max-width: 650px) {
+  .grow-game {
+    padding: 8px;
+  }
+
+  .grow-info, .grow-status, .grow-actions {
+    font-size: 14px;
+  }
+
+  .grow-sentence {
+    padding: 4px 8px;
+    margin-bottom: 5px;
+  }
+
+  .grow-row {
+    grid-template-rows: 34px;
+  }
+
+  .grow-block {
+    padding-top: 0;
+    line-height: 15px;
+  }
+
+  .grow-pin::before {
+    width: 8px;
+    height: 8px;
+  }
+}
+
+@media (max-width: 480px) {
   .grow-row {
     grid-template-rows: 32px;
   }
@@ -170,5 +228,14 @@
 
   .grow-actions button {
     flex-grow: 1;
+    min-height: 40px;
+  }
+
+  .grow-hint {
+    font-size: 14px;
+  }
+
+  .grow-primary, #grow-next {
+    width: 100%;
   }
 }

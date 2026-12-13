@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Словопад — Башня-болтушка</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="css/modes.css?v=difficulty">
-  <link rel="stylesheet" href="css/drop.css?v=plain">
-  <script src="js/score.js?v=difficulty" defer></script>
-  <script src="js/drop.js?v=difficulty" defer></script>
+  <link rel="stylesheet" href="css/modes.css?v=course12">
+  <link rel="stylesheet" href="css/drop.css?v=course12">
+  <script src="js/score.js?v=course12" defer></script>
+  <script src="js/drop.js?v=course12" defer></script>
 </head>
 <body data-mode="drop">
   <main class="container">
     <header class="page-heading">
       <a class="course-return" href="../../index.html">← На учебный сайт</a>
-      <h1>Башня-болтушка</h1>
+      <h1 id="drop-title">Словопад</h1>
       <p>Попов Григорий</p>
     </header>
     <nav class="mode-nav" aria-label="Уровни игры">
@@ -26,8 +26,7 @@
     </nav>
 
     <section class="drop-game" aria-labelledby="drop-title">
-      <h2 id="drop-title">Словопад</h2>
-      <p>Перетащи выделенное слово на башню. Широкий ярус даёт больше очков, если он уже нижнего. Ошибка при установке отнимает очки.</p>
+      <p>Перетащи выделенное слово на башню. Выбери самый широкий блок, который уже нижнего.</p>
       <p id="drop-sentence" class="drop-sentence"></p>
       <div class="drop-layout">
         <div>

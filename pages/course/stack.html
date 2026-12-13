@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Поймай строку — Башня-болтушка</title>
     <link rel="icon" href="data:,">
-    <link rel="stylesheet" href="css/modes.css?v=difficulty">
-    <link rel="stylesheet" href="css/stack.css?v=plain">
-    <script src="js/score.js?v=difficulty" defer></script>
-    <script src="js/stack.js?v=difficulty" defer></script>
+    <link rel="stylesheet" href="css/modes.css?v=course12">
+    <link rel="stylesheet" href="css/stack.css?v=course12">
+    <script src="js/score.js?v=course12" defer></script>
+    <script src="js/stack.js?v=course12" defer></script>
   </head>
   <body data-mode="stack">
     <main class="container">
@@ -26,7 +26,7 @@
         <a href="scores.html">Рейтинг</a>
       </nav>
 
-      <p class="game-rules">Зажми пробел или кнопку «Двигать» и отпусти над башней. Лишние слова пропускай. Неточная посадка даёт меньше очков, ошибка — штраф.</p>
+      <p class="game-rules">Зажми пробел или «Двигать» и отпусти над башней. Лишние слова пропускай.</p>
       <section id="stack-round" class="stack-round" aria-label="Поймай строку" tabindex="-1">
           <p id="stack-text" class="stack-text" aria-label="Фраза раунда"></p>
           <p id="stack-progress" class="stack-progress"></p>
@@ -41,12 +41,10 @@
             <button type="button" id="stack-place">Двигать<span> · держи пробел</span></button>
             <button type="button" id="stack-skip">Пропустить<span> · S</span></button>
             <button type="button" id="stack-slow">Тормоз<span> · F</span></button>
-          </div>
-          <p id="stack-message" role="status"></p>
-          <div class="stack-controls">
             <button type="button" id="stack-reset">Другой вариант</button>
             <button type="button" id="stack-next" hidden>Следующий раунд</button>
           </div>
+          <p id="stack-message" role="status"></p>
       </section>
 
     </main>

@@ -186,12 +186,7 @@ const towerScore = (function () {
   function showLeaderboard() {
     const standing = document.getElementById("score-leaderboard");
     if (!standing) return;
-    const players = data.players.filter(player => player.key !== "попов григорий");
-    const author = data.players.find(player => player.key === "попов григорий");
-    if (author || !data.hideAuthor) {
-      const points = data.hideAuthor ? author.points : Math.max(742, author?.points || 0);
-      players.push({ name: "Попов Григорий (автор)", points });
-    }
+    const players = data.players.slice();
     players.sort((a, b) => b.points - a.points || a.name.localeCompare(b.name, "ru"));
     standing.replaceChildren();
     players.forEach((entry, index) => {
@@ -207,7 +202,7 @@ const towerScore = (function () {
     message.textContent = players.length === 0 ? "Рейтинг пока пуст." : "";
     clear.onclick = function () {
       if (!window.confirm("Очистить рейтинг? Текущее прохождение сохранится.")) return;
-      const cleared = { ...load(), players: [], hideAuthor: true };
+      const cleared = { ...load(), players: [] };
       if (!save(cleared)) {
         message.textContent = "Не удалось очистить рейтинг.";
         message.hidden = false;
@@ -324,7 +319,19 @@ const towerScore = (function () {
     return null;
   }
 
-  function finish(mode, round, points) {
+  function fireworks(host) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const show = document.createElement("div");
+    show.className = "game-fireworks";
+    show.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 5; i++) {
+      show.appendChild(document.createElement("span"));
+    }
+    host.prepend(show);
+    setTimeout(() => show.remove(), 3000);
+  }
+
+  function finish(mode, round, points, won = true) {
     if (!active || currentLevel().mode !== mode || round !== data.run.attempt.scores.length) return;
     if (!updateClock()) {
       endLevel("time");
@@ -333,6 +340,7 @@ const towerScore = (function () {
     data.run.attempt.scores.push(roundScore(points));
     if (data.run.attempt.scores.length === 3) endLevel("played");
     else {
+      if (won) fireworks(section);
       updateRecord();
       save();
       updateTotal();
@@ -368,9 +376,6 @@ const towerScore = (function () {
     panel.className = "game-score-dialog";
     panel.setAttribute("aria-labelledby", "game-score-title");
     panel.innerHTML = `
-      <div class="game-fireworks" aria-hidden="true" hidden>
-        <span></span><span></span><span></span>
-      </div>
       <div class="game-score-card">
         <h2 id="game-score-title" tabindex="-1" autofocus></h2>
         <p class="game-score-number">Очки <strong><span>0</span> / 300</strong></p>
@@ -382,7 +387,6 @@ const towerScore = (function () {
         </div>
       </div>
     `;
-    section.classList.add("game-score-host");
     section.appendChild(panel);
     panel.addEventListener("close", function () {
       if (panel.open) return;
@@ -404,7 +408,7 @@ const towerScore = (function () {
     let startTime;
     function count(time) {
       if (startTime === undefined) startTime = time;
-      const progress = Math.min(1, (time - startTime) / 280);
+      const progress = Math.min(1, (time - startTime) / 750);
       number.textContent = Math.round(total * progress);
       if (progress < 1) countFrame = requestAnimationFrame(count);
     }
@@ -432,7 +436,8 @@ const towerScore = (function () {
     const result = data.run.attempt.result;
     const level = currentLevel();
     const following = levels[data.run.level + 1];
-    dialog.querySelector(".game-fireworks").hidden = !result.passed;
+    section.querySelector(".game-fireworks")?.remove();
+    if (result.passed) fireworks(dialog);
     dialog.querySelector("h2").textContent = level.title;
     const note = dialog.querySelector(".game-score-note");
     note.textContent = result.passed ? "Уровень пройден." :
@@ -479,7 +484,6 @@ const towerScore = (function () {
     if (preview || (event.key !== storageKey && event.key !== null)) return;
     const saved = load();
     data.players = saved.players;
-    data.hideAuthor = saved.hideAuthor;
     showLeaderboard();
   });
   if (location.hash.startsWith("#score=")) {

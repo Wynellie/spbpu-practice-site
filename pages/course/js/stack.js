@@ -212,7 +212,7 @@
     const last = chapter === chapters.length - 1;
     nextButton.hidden = last;
     resetButton.hidden = true;
-    towerScore.finish("stack", chapter, roundPoints());
+    towerScore.finish("stack", chapter, roundPoints(), won);
     message.textContent = text + " Заработано: " + roundPoints() + " из 100." +
       (last ? "" : " Переходим к следующему раунду.");
     if (!last && towerScore.isActive()) nextTimer = setTimeout(advance, won ? 1600 : 2100);

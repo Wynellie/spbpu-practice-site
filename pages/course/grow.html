@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Построй ярус — Башня-болтушка</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="css/modes.css?v=difficulty">
-  <link rel="stylesheet" href="css/grow.css?v=plain">
-  <script src="js/score.js?v=difficulty" defer></script>
-  <script src="js/grow.js?v=difficulty" defer></script>
+  <link rel="stylesheet" href="css/modes.css?v=course12">
+  <link rel="stylesheet" href="css/grow.css?v=course12">
+  <script src="js/score.js?v=course12" defer></script>
+  <script src="js/grow.js?v=course12" defer></script>
 </head>
 <body data-mode="grow">
   <main class="container">
@@ -26,8 +26,7 @@
       <a href="scores.html">Итоги</a>
     </nav>
 
-    <p>Расширяй блок влево и вправо, чтобы накрыть обе точки его ряда. Каждый новый ярус должен целиком помещаться на предыдущем и быть уже него. Запас клеток общий на всю башню.</p>
-    <p class="grow-rules">За готовую схему — 70 очков, за запас клеток — до 30. Ошибочная установка и отмена хода снимают очки.</p>
+    <p class="grow-guide">Одно нажатие <kbd>←</kbd> или <kbd>→</kbd> добавляет клетку. Закрой обе точки жёлтого ряда и нажми <kbd>Enter</kbd>.</p>
 
     <section class="grow-game" aria-label="Построй ярус">
       <div class="grow-info">
@@ -36,20 +35,20 @@
         <p id="grow-score"></p>
       </div>
       <p id="grow-sentence" class="grow-sentence"></p>
-      <div id="grow-board" class="grow-board"></div>
+      <div id="grow-board" class="grow-board" tabindex="-1"></div>
+      <p id="grow-hint" class="grow-hint" role="status"></p>
 
-      <p id="grow-status" class="grow-status" role="status"></p>
       <div class="grow-actions">
         <button id="grow-left" type="button">← Расти влево</button>
         <button id="grow-right" type="button">Расти вправо →</button>
-        <button id="grow-place" class="grow-primary" type="button">Поставить</button>
-      </div>
-      <div class="grow-actions">
+        <button id="grow-place" class="grow-primary" type="button">Поставить · Enter</button>
         <button id="grow-undo" type="button">Отменить ход</button>
         <button id="grow-reset" type="button">Другой вариант</button>
         <button id="grow-next" type="button">Следующий раунд</button>
       </div>
+      <p id="grow-status" class="grow-status" role="status"></p>
     </section>
+    <p class="grow-rules">Каждый ярус должен быть уже нижнего и не выступать за его края. Запас клеток общий. За башню даётся 70 очков, за остаток клеток — до 30. Ошибки и отмена хода снимают очки.</p>
   </main>
   <footer class="container site-footer">Курсовая работа · СПбПУ <a href="../labs.html">Все лабораторные работы</a></footer>
 </body>
