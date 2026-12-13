@@ -147,27 +147,16 @@ button:focus-visible {
   padding: 12px 16px 3px;
 }
 
-.preview-heading, #player-form {
+#player-form {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 6px 12px;
 }
 
-.preview-heading {
-  justify-content: space-between;
+#teacher-preview h2 {
   margin-bottom: 5px;
-}
-
-.preview-heading h2 {
-  margin: 0;
   color: #284b38;
-}
-
-#preview-win {
-  background: #fff;
-  color: #305741;
-  font-size: 14px;
 }
 
 .start-menu p, .campaign-levels span {
@@ -303,7 +292,7 @@ button:focus-visible {
   color: #a24a33;
 }
 
-.start-menu, .stack-round, .drop-game, .grow-game {
+.stack-round, .drop-game, .grow-game {
   position: relative;
   isolation: isolate;
 }

@@ -179,18 +179,6 @@ const towerScore = (function () {
       });
     };
     difficulty.onchange();
-    document.getElementById("preview-win").onclick = function () {
-      const menu = document.querySelector(".start-menu");
-      if (!dialog) dialog = makeDialog(menu);
-      dialog.querySelector("h2").textContent = "Уровень пройден!";
-      dialog.querySelector(".game-score-number").hidden = true;
-      dialog.querySelector(".score-leave").hidden = true;
-      dialog.querySelector(".game-score-note").textContent = "Просмотр анимации победы";
-      const close = dialog.querySelector("button");
-      close.textContent = "Закрыть";
-      close.onclick = () => dialog.close();
-      showResult(menu, true);
-    };
     form.onsubmit = function (event) {
       event.preventDefault();
       const name = input.value.trim().replace(/\s+/g, " ");
