@@ -76,6 +76,7 @@ const planText = document.getElementById("grow-plan");
 const stockText = document.getElementById("grow-stock");
 const scoreText = document.getElementById("grow-score");
 const sentence = document.getElementById("grow-sentence");
+const actions = document.querySelector(".grow-actions");
 const hint = document.getElementById("grow-hint");
 const statusLine = document.getElementById("grow-status");
 const growLeft = document.getElementById("grow-left");
@@ -163,20 +164,20 @@ function makeRow(boardPart, title, range, pins = [], word = "") {
 
 function showHint(tiers, active) {
   if (active === tiers.length) {
-    hint.textContent = planIndex === plans.length - 1 ? "Готово!" : "Готово! Нажми «Следующий раунд».";
+    hint.textContent = planIndex === plans.length - 1 ? "Готово!" : "Башня готова! Нажми Enter для следующего раунда.";
     return;
   }
   const pins = tiers[active].pins;
   const support = placed[active - 1] || foundation;
   const required = [Math.min(draft[0], ...pins), Math.max(draft[1], ...pins)];
   if (!supportFits(required, support)) {
-    hint.textContent = "Ярусу не хватает опоры. Можно вернуться назад кнопкой «Отменить ход».";
+    hint.textContent = "Ярусу не хватает опоры. Нажми Backspace, чтобы отменить ход.";
   } else if (width(required) - width(draft) > stock) {
-    hint.textContent = "Не хватает клеток. При отмене хода они вернутся в запас.";
+    hint.textContent = "Не хватает клеток. Нажми Backspace, чтобы вернуть их в запас.";
   } else if (!pins.every(pin => covers(draft, pin))) {
-    hint.textContent = "Накрой блоком обе точки в жёлтом ряду. Они станут зелёными.";
+    hint.textContent = "Закрой обе точки в жёлтом ряду. Одно нажатие ← или → добавляет клетку.";
   } else if (active < tiers.length - 1) {
-    hint.textContent = "Точки закрыты. Поместятся ли на этом ярусе все верхние ряды?";
+    hint.textContent = "Точки закрыты. Проверь опору для верхних ярусов и нажми Enter.";
   } else {
     hint.textContent = "Обе точки закрыты. Нажми Enter или «Поставить».";
   }
@@ -226,6 +227,7 @@ function draw() {
   growLeft.disabled = growRight.disabled = !playable || stock === 0;
   placeButton.disabled = resetButton.disabled = !playable;
   undoButton.disabled = !playable || moveHistory.length === 0;
+  actions.hidden = done;
   nextButton.hidden = !done || !towerScore.isActive();
 }
 
@@ -265,7 +267,7 @@ function place() {
     return;
   }
   if (!supportFits(draft, support)) {
-    addPenalty(4 + planIndex, "Ярус не помещается на опоре. Отмени ход и расширь ярус ниже.");
+    addPenalty(4 + planIndex, "Ярус не помещается на опоре. Отмени ход клавишей Backspace.");
     return;
   }
 
@@ -301,7 +303,7 @@ function start() {
   moveHistory = [];
   stock = plan.stock - planIndex + settings.growStock;
   penalties = 0;
-  statusLine.textContent = "Строй снизу вверх. Каждый ярус должен быть уже нижнего и не выступать за края.";
+  statusLine.textContent = "Строй снизу вверх. Каждый ярус должен быть у́же нижнего и не выступать за края.";
   draw();
 }
 
@@ -337,7 +339,9 @@ document.addEventListener("keydown", function (event) {
     else grow(event.key === "ArrowLeft" ? "left" : "right");
   } else if (event.key === "Enter" && !event.target.closest("a, button")) {
     event.preventDefault();
-    if (!event.repeat) place();
+    if (event.repeat) return;
+    if (!nextButton.hidden) nextButton.click();
+    else place();
   }
 });
 

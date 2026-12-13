@@ -282,118 +282,56 @@ button:focus-visible {
   animation: game-score-in .38s ease-out both;
 }
 
+.game-score-dialog.game-won {
+  background: #102c30d9;
+  backdrop-filter: blur(2px);
+}
+
 .game-fireworks {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 2;
-  overflow: hidden;
   pointer-events: none;
 }
 
-.game-fireworks span {
-  position: absolute;
-  left: 16%;
-  top: 27%;
-  color: #da623e;
-  animation: game-burst 1.15s ease-out var(--delay, 0s) both;
+.game-cup {
+  display: none;
 }
 
-.game-fireworks i {
-  --radius: 92px;
-  position: absolute;
-  width: 4px;
-  height: 27px;
-  border-radius: 4px;
-  background: currentColor;
-  animation: game-spark 1.15s ease-out var(--delay, 0s) both;
+.game-won .game-cup {
+  display: block;
+  width: 110px;
+  margin: 0 auto 6px;
+  transform-origin: center bottom;
+  animation: lift-cup .85s ease-out both;
 }
 
-.game-fireworks i::after {
-  content: "";
-  position: absolute;
-  top: 33px;
-  left: -1px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
+.cup-stars {
+  transform-origin: center;
+  animation: cup-twinkle .8s .4s ease-in-out 2 both;
 }
 
-.game-fireworks span::after {
-  content: "";
-  position: absolute;
-  width: 40px;
-  height: 40px;
-  left: -18px;
-  top: -7px;
-  background: #fff5b3;
-  clip-path: polygon(50% 0, 60% 39%, 100% 50%, 60% 61%, 50% 100%, 40% 61%, 0 50%, 40% 39%);
+@keyframes lift-cup {
+  0%, 15% { opacity: 0; transform: translateY(14px) scale(.5); }
+  48% { opacity: 1; transform: translateY(-9px) scale(1.12) rotate(-8deg); }
+  70% { transform: translateY(1px) rotate(5deg); }
+  85% { transform: translateY(-3px) rotate(-2deg); }
+  100% { transform: none; }
 }
 
-.game-fireworks i:nth-child(even) {
-  --radius: 55px;
-  color: #ffb82e;
+@keyframes cup-twinkle {
+  0%, 100% { opacity: .7; transform: scale(.94); }
+  50% { opacity: 1; transform: scale(1.1); }
 }
 
-.game-fireworks i:nth-child(4n) {
-  --radius: 80px;
-  color: #fffbea;
-}
-
-.game-fireworks span:nth-child(2) {
-  left: 84%;
-  top: 36%;
-  color: #217765;
-  --delay: .2s;
-}
-
-.game-fireworks span:nth-child(3) {
-  left: 50%;
-  top: 16%;
-  color: #3c72ab;
-  --delay: .4s;
-}
-
-.game-fireworks span:nth-child(4) {
-  left: 19%;
-  top: 70%;
-  color: #3c72ab;
-  --delay: .85s;
-}
-
-.game-fireworks span:nth-child(5) {
-  left: 79%;
-  top: 73%;
-  color: #c35359;
-  --delay: 1.1s;
-}
-
-@media (max-width: 550px) {
-  .game-fireworks span {
-    scale: .76;
-    top: 18%;
-  }
-
-  .game-fireworks span:nth-child(2) {
-    top: 19%;
-  }
-
-  .game-fireworks span:nth-child(4), .game-fireworks span:nth-child(5) {
-    top: 77%;
-  }
-}
-
-@keyframes game-burst {
-  0% { opacity: 0; transform: translateY(60px) scale(.05); }
-  14% { opacity: 1; transform: scale(.2); }
-  44% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: translateY(36px) scale(1.05); }
-}
-
-@keyframes game-spark {
-  0%, 14% { transform: rotate(var(--angle)) scale(.2); }
-  37% { transform: rotate(var(--angle)) translateY(calc(var(--radius) * .65)); }
-  100% { transform: rotate(var(--angle)) translateY(var(--radius)) scaleY(.18); }
+.game-won .game-score-card {
+  width: min(100%, 286px);
+  text-align: center;
+  border: 0;
+  border-radius: 6px;
+  box-shadow: 0 4px 14px #0f201f45;
 }
 
 .game-score-card h2 {
@@ -544,12 +482,11 @@ button:focus-visible {
   }
 
   .score-total,
-  .game-rules,
-  .grow-guide {
+  .game-rules {
     margin-bottom: 5px;
   }
 
-  .game-rules, .grow-guide {
+  .game-rules {
     font-size: 14px;
   }
 
@@ -637,7 +574,9 @@ button:focus-visible {
     display: none;
   }
 
-  .game-score-dialog[open] .game-score-card {
+  .game-score-dialog[open] .game-score-card,
+  .game-won .game-cup,
+  .cup-stars {
     animation: none;
   }
 }

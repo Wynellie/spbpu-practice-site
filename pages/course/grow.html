@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Построй ярус — Башня-болтушка</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="css/modes.css?v=course13">
-  <link rel="stylesheet" href="css/grow.css?v=course13">
-  <script src="js/score.js?v=course13" defer></script>
-  <script src="js/grow.js?v=course13" defer></script>
+  <link rel="stylesheet" href="css/modes.css?v=course14">
+  <link rel="stylesheet" href="css/grow.css?v=course14">
+  <script src="js/score.js?v=course14" defer></script>
+  <script src="js/grow.js?v=course14" defer></script>
 </head>
 <body data-mode="grow">
   <main class="container">
@@ -26,29 +26,26 @@
       <a href="scores.html">Итоги</a>
     </nav>
 
-    <p class="grow-guide">
-      <span><kbd>←</kbd> <kbd>→</kbd> Расширить на клетку</span>
-      <span><kbd>Enter</kbd> Поставить ярус</span>
-      <span><kbd>Backspace</kbd> Отменить ход</span>
-    </p>
-
     <section class="grow-game" aria-label="Построй ярус">
       <div class="grow-info">
         <p id="grow-plan"></p>
         <p id="grow-stock"></p>
         <p id="grow-score"></p>
       </div>
-      <p id="grow-sentence" class="grow-sentence"></p>
-      <div id="grow-board" class="grow-board" tabindex="-1"></div>
-      <p id="grow-hint" class="grow-hint" role="status"></p>
-
-      <div class="grow-actions">
-        <button id="grow-left" type="button">← Расти влево</button>
-        <button id="grow-right" type="button">Расти вправо →</button>
-        <button id="grow-place" class="grow-primary" type="button">Поставить · Enter</button>
-        <button id="grow-undo" type="button">Отменить ход</button>
+      <div class="grow-task">
+        <p id="grow-sentence" class="grow-sentence"></p>
         <button id="grow-reset" type="button">Другой вариант</button>
-        <button id="grow-next" type="button">Следующий раунд</button>
+      </div>
+      <div id="grow-board" class="grow-board" tabindex="-1"></div>
+      <div class="grow-panel">
+        <p id="grow-hint" class="grow-hint" role="status"></p>
+        <div class="grow-actions">
+          <button id="grow-left" type="button"><kbd>←</kbd> Влево</button>
+          <button id="grow-right" type="button">Вправо <kbd>→</kbd></button>
+          <button id="grow-place" class="grow-primary" type="button">Поставить <kbd>Enter</kbd></button>
+          <button id="grow-undo" type="button">Отменить <kbd>Backspace</kbd></button>
+        </div>
+        <button id="grow-next" class="grow-primary" type="button" hidden>Следующий раунд <kbd>Enter</kbd></button>
       </div>
       <p id="grow-status" class="grow-status" role="status"></p>
     </section>

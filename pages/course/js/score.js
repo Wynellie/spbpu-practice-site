@@ -321,21 +321,89 @@ const towerScore = (function () {
 
   function fireworks(host) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const show = document.createElement("div");
-    show.className = "game-fireworks";
-    show.setAttribute("aria-hidden", "true");
-    const count = host === section ? 3 : 5;
-    for (let i = 0; i < count; i++) {
-      const burst = document.createElement("span");
-      for (let j = 0; j < 16; j++) {
-        const spark = document.createElement("i");
-        spark.style.setProperty("--angle", j * 360 / 16 + "deg");
-        burst.appendChild(spark);
-      }
-      show.appendChild(burst);
+    host.querySelector(".game-fireworks")?.remove();
+    const canvas = document.createElement("canvas");
+    canvas.className = "game-fireworks";
+    canvas.setAttribute("aria-hidden", "true");
+    host.prepend(canvas);
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width = host.clientWidth;
+    const h = canvas.height = host.clientHeight;
+    const win = host === dialog;
+    const compact = w < 580;
+    const colors = win ? ["#ffc358", "#63dac8", "#ff8c77", "#a9c5ff"] :
+      ["#c98925", "#327763", "#cf563f", "#416fa1"];
+    const launches = [
+      [.16, compact ? .15 : .29, 0],
+      [.84, compact ? .17 : .31, .18],
+      [.50, .14, .39],
+      [.17, compact ? .85 : .66, .85],
+      [.83, compact ? .84 : .70, 1.05],
+      [.32, .14, 1.44],
+      [.70, .16, 1.65]
+    ];
+    const start = performance.now();
+    const radius = Math.min(w * .23, h * .24, 126);
+
+    function line(x, y, endX, endY, color, size) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = size;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(endX, endY);
+      ctx.stroke();
     }
-    host.prepend(show);
-    setTimeout(() => show.remove(), 3000);
+
+    function draw(time) {
+      if (!canvas.isConnected) return;
+      const elapsed = (time - start) / 1000;
+      ctx.clearRect(0, 0, w, h);
+      ctx.lineCap = "round";
+      for (let i = 0; i < (win ? launches.length : 3); i++) {
+        const [left, top, delay] = launches[i];
+        const x = w * left;
+        const y = h * top;
+        const t = elapsed - delay;
+        if (t < 0 || t > 1.5) continue;
+        const color = colors[i % colors.length];
+        if (t < .25) {
+          const rise = 1 - t * 4;
+          ctx.globalAlpha = 1 - rise;
+          line(x, y + rise * 100, x, y + rise * 128 + 8, color, 2);
+          line(x, y + rise * 100, x, y + rise * 100 + 1, win ? "#fff5c9" : color, 5);
+          continue;
+        }
+        const age = (t - .25) / 1.25;
+        const distance = radius * (1 - (1 - age) ** 3);
+        if (age < .4) {
+          ctx.globalAlpha = 1 - age / .4;
+          line(x, y, x, y + 1, win ? "#fff6cf" : color, 16);
+        }
+        const fall = age * age * 74;
+        ctx.globalAlpha = 1 - age * age;
+        for (let j = 0; j < 36; j++) {
+          const angle = j * Math.PI / 18 + i;
+          const size = [1, .47, .83, .64][j % 4];
+          const dx = Math.cos(angle) * size;
+          const dy = Math.sin(angle) * size;
+          const tail = Math.max(0, distance - 32 * (1 - age) ** 2);
+          const px = x + dx * distance;
+          const py = y + dy * distance + fall;
+          const spark = j % 2 === 1 ? (win ? "#fff2af" : "#df9a29") : color;
+          line(x + dx * tail, y + dy * tail + fall - age * 10, px, py, spark, 2.5);
+          line(px, py, px, py + 1, win ? "#fff8d8" : spark, 3.5);
+          if (win && j % 2 === 0) {
+            const starX = x + dx * distance * .38;
+            const starY = y + dy * distance * .38 + fall * .55;
+            const dot = 2 + Math.sin(age * 20 + j);
+            line(starX, starY, starX, starY + 1, "#ffdd89", dot);
+          }
+        }
+      }
+      if (elapsed < (win ? 3.2 : 1.9)) requestAnimationFrame(draw);
+      else canvas.remove();
+    }
+    requestAnimationFrame(draw);
   }
 
   function finish(mode, round, points, won = true) {
@@ -384,6 +452,20 @@ const towerScore = (function () {
     panel.setAttribute("aria-labelledby", "game-score-title");
     panel.innerHTML = `
       <div class="game-score-card">
+        <svg class="game-cup" viewBox="0 0 112 82" aria-hidden="true">
+          <g fill="none" stroke="#bc7724" stroke-width="5" stroke-linejoin="round">
+            <path d="M37 15H20Q20 38 43 39 M75 15H92Q92 38 69 39"/>
+          </g>
+          <path fill="#d78a28" d="M51 46H61V58L70 63H42L51 58Z"/>
+          <path fill="#ffca55" d="M32 9H80Q79 51 56 51T32 9"/>
+          <path fill="#eea332" d="M69 9H80Q79 50 56 51Q69 44 69 9"/>
+          <path fill="#ffe5a1" d="M37 12H43Q43 30 47 37Q39 32 37 12"/>
+          <rect x="29" y="6" width="54" height="7" rx="3" fill="#edaa37"/>
+          <path fill="#fff9db" d="M56 18L59 25L67 26L61 32L63 40L56 36L49 40L51 32L45 26L53 25Z"/>
+          <rect x="39" y="62" width="34" height="10" rx="2" fill="#466857"/>
+          <rect x="35" y="70" width="42" height="6" rx="2" fill="#284c3f"/>
+          <path class="cup-stars" fill="#db9225" d="M12 30L15 37L21 40L15 42L12 49L9 42L3 40L9 37Z M97 5L99 11L105 13L99 15L97 21L95 15L89 13L95 11Z M88 43L90 48L95 50L90 52L88 57L86 52L81 50L86 48Z"/>
+        </svg>
         <h2 id="game-score-title" tabindex="-1" autofocus></h2>
         <p class="game-score-number">Очки <strong><span>0</span> / 300</strong></p>
         <p class="game-score-note"></p>
@@ -398,6 +480,7 @@ const towerScore = (function () {
     panel.addEventListener("close", function () {
       if (panel.open) return;
       cancelAnimationFrame(countFrame);
+      panel.querySelector(".game-fireworks")?.remove();
       for (const child of covered) child.inert = false;
       covered = [];
     });
@@ -444,7 +527,7 @@ const towerScore = (function () {
     const level = currentLevel();
     const following = levels[data.run.level + 1];
     section.querySelector(".game-fireworks")?.remove();
-    if (result.passed) fireworks(dialog);
+    dialog.classList.toggle("game-won", result.passed);
     dialog.querySelector("h2").textContent = level.title;
     const note = dialog.querySelector(".game-score-note");
     note.textContent = result.passed ? "Уровень пройден." :
@@ -466,6 +549,7 @@ const towerScore = (function () {
       leave.textContent = "Выйти из просмотра";
     }
     dialog.show();
+    if (result.passed) fireworks(dialog);
     for (const child of section.children) {
       if (child === dialog || child.inert) continue;
       covered.push(child);
