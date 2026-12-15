@@ -54,7 +54,8 @@ function pickOption(option, button) {
   if (selected) selected.button.setAttribute("aria-pressed", "false");
   selected = { ...option, button };
   button.setAttribute("aria-pressed", "true");
-  statusLine.textContent = "Выбрано: «" + option.word + "», ширина " + option.size + ". Донеси до башни или нажми «Поставить сюда».";
+  drawTower();
+  statusLine.textContent = "Выбрано: «" + option.word + "», ширина " + option.size + ". Нажми на башню, чтобы поставить блок.";
 }
 
 function turn(button, option, event) {
@@ -77,62 +78,90 @@ function overTower(x, y) {
   return x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom;
 }
 
-const trail = document.getElementById("drop-trail");
+function drawTower() {
+  const scale = window.devicePixelRatio || 1;
+  const w = stack.clientWidth;
+  const h = stack.clientHeight;
+  stack.width = Math.round(w * scale);
+  stack.height = Math.round(h * scale);
+  const ctx = stack.getContext("2d");
+  ctx.scale(scale, scale);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
 
-function drawTrail(event) {
-  const box = trail.parentElement.getBoundingClientRect();
-  const ctx = trail.getContext("2d");
-  if (trail.hidden) {
-    trail.hidden = false;
-    const scale = window.devicePixelRatio || 1;
-    trail.width = Math.round(box.width * scale);
-    trail.height = Math.round(box.height * scale);
-    ctx.scale(scale, scale);
-    const x = drag.x - box.left;
-    const y = drag.y - box.top;
-    ctx.fillStyle = "#305c4b";
+  const preview = drag?.ghost ? drag.option : selected;
+  const count = sentences[round].length;
+  target.setAttribute("aria-label", roundDone ? "Башня готова" : preview ?
+    "Поставить «" + preview.word + "», ширина " + preview.size : "Поставить сюда");
+  const step = (h - 44) / count;
+  const height = Math.min(37, step - 5);
+  const margin = w < 150 ? 5 : 12;
+  const base = Math.min(65, w / 2);
+  const unit = (w - 2 * margin - base) / 10;
+  let size = 10;
+  for (let i = 0; i < count; i++) {
+    const current = i === placed.length;
+    const block = current ? preview : placed[i];
+    if (block) size = block.size;
+    if (size < 1) break;
+    const width = Math.round(base + size * unit);
+    const x = Math.round((w - width) / 2);
+    const y = Math.round(h - 8 - height - i * step);
+
     ctx.beginPath();
-    ctx.arc(x, y, 5, 0, 2 * Math.PI);
+    ctx.roundRect(x, y, width, height, 4);
+    ctx.fillStyle = block ? block.color : current ? "#f8fbf8" : "#ffffff42";
+    ctx.globalAlpha = current && block ? .55 : 1;
     ctx.fill();
-    ctx.setLineDash([6, 5]);
-    ctx.lineWidth = 3;
-    ctx.lineCap = "round";
-    ctx.strokeStyle = "#305c4b";
-    drag.trailX = x;
-    drag.trailY = y;
+    ctx.globalAlpha = 1;
+    ctx.setLineDash(current || !block ? [5, 4] : []);
+    ctx.strokeStyle = current ? "#305844" : block ? "#3d525b77" : "#97a9ad";
+    ctx.lineWidth = current ? 2 : 1;
+    ctx.stroke();
+
+    if (block) {
+      ctx.fillStyle = "#182c31";
+      ctx.font = "bold 13px Tahoma, sans-serif";
+      ctx.fillText(block.word, w / 2, y + height / 2 - 6, width - 6);
+      ctx.font = "12px Tahoma, sans-serif";
+      ctx.fillText(size, w / 2, y + height / 2 + 8);
+    } else if (current) {
+      ctx.fillStyle = "#305844";
+      ctx.font = "bold 12px Tahoma, sans-serif";
+      ctx.fillText(width < 110 ? "Сюда" : "Поставить сюда", w / 2, y + height / 2, width - 8);
+    } else if (preview && preview.size <= widest()) {
+      ctx.fillStyle = "#52676e";
+      ctx.font = "12px Tahoma, sans-serif";
+      ctx.fillText("до " + size, w / 2, y + height / 2);
+    }
+    size--;
   }
-  const x = event.clientX - box.left;
-  const y = event.clientY - box.top;
-  ctx.beginPath();
-  ctx.moveTo(drag.trailX, drag.trailY);
-  ctx.lineTo(x, y);
-  ctx.stroke();
-  ctx.lineDashOffset += Math.hypot(x - drag.trailX, y - drag.trailY);
-  drag.trailX = x;
-  drag.trailY = y;
 }
 
 function move(event) {
   if (!drag || drag.id !== event.pointerId) return;
   if (!drag.ghost) {
     if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 5) return;
+    if (selected) selected.button.setAttribute("aria-pressed", "false");
+    selected = null;
     drag.ghost = makeBlock(drag.option, "div");
     drag.ghost.classList.add("drop-carried");
     drag.ghost.style.width = drag.width + "px";
     drag.button.dataset.dragged = "true";
     drag.button.classList.add("drop-held");
     document.body.appendChild(drag.ghost);
+    drawTower();
   }
-  drawTrail(event);
   drag.ghost.style.left = event.clientX - drag.offsetX + "px";
   drag.ghost.style.top = event.clientY - drag.offsetY + "px";
-  tower.classList.toggle("drop-over", overTower(event.clientX, event.clientY));
+  const over = overTower(event.clientX, event.clientY);
+  tower.classList.toggle("drop-over", over);
+  drag.ghost.style.visibility = over ? "hidden" : "visible";
 }
 
 function clearDrag() {
   if (!drag) return;
   if (drag.ghost) {
-    trail.hidden = true;
     drag.ghost.remove();
     const piece = falling.find(item => item.tile === drag.button);
     if (piece && !still) sendUp(piece);
@@ -140,6 +169,7 @@ function clearDrag() {
   drag.button.classList.remove("drop-held");
   tower.classList.remove("drop-over");
   drag = null;
+  drawTower();
 }
 
 function finish(event) {
@@ -191,8 +221,6 @@ function install(option) {
     return;
   }
   placed.push(option);
-  const tile = makeBlock(option, "li");
-  stack.appendChild(tile);
   roundDone = placed.length === words.length;
   render();
   if (roundDone) {
@@ -364,7 +392,7 @@ function render() {
   const max = widest();
   widthLabel.textContent = roundDone ? "Готово!" : "Ширина " + (min === max ? min : min + "–" + max);
   target.disabled = roundDone;
-  target.hidden = roundDone;
+  drawTower();
   nextButton.hidden = !roundDone;
   resetButton.disabled = roundDone;
   cancelAnimationFrame(rainFrame);
@@ -379,8 +407,7 @@ function restart() {
   roundDone = false;
   penalty = 0;
   placed = [];
-  stack.replaceChildren();
-  statusLine.textContent = "Число под словом — ширина блока. За ошибку −" + penaltyPerError() + " очков.";
+  statusLine.textContent = "Чем шире блок, тем больше очков. Пунктир — будущие ярусы. За ошибку −" + penaltyPerError() + " очков.";
   render();
 }
 
@@ -424,5 +451,6 @@ if (session) {
   round = session.round;
   sentences = towerScore.pick(sentencePool, session.seed, session.variants);
   new ResizeObserver(seedRain).observe(rain);
+  new ResizeObserver(drawTower).observe(stack);
   restart();
 }

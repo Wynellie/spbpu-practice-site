@@ -6,9 +6,9 @@
   <title>Словопад — Башня-болтушка</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/modes.css?v=course20">
-  <link rel="stylesheet" href="css/drop.css?v=course21">
+  <link rel="stylesheet" href="css/drop.css?v=course22">
   <script src="js/score.js?v=course20" defer></script>
-  <script src="js/drop.js?v=course21" defer></script>
+  <script src="js/drop.js?v=course22" defer></script>
 </head>
 <body data-mode="drop">
   <main class="container">
@@ -26,10 +26,9 @@
     </nav>
 
     <section class="drop-game" aria-labelledby="drop-title">
-      <p>Перетащи на башню блок с выделенным словом. Чем шире подходящий блок, тем больше очков.</p>
+      <p>Перетащи на башню блок с выделенным словом. Для примерки нажми на него.</p>
       <p id="drop-sentence" class="drop-sentence"></p>
       <div class="drop-layout">
-        <canvas id="drop-trail" hidden aria-hidden="true"></canvas>
         <div>
           <h3>Падающие слова</h3>
           <div id="drop-rain" class="drop-rain" aria-label="Падающие слова"></div>
@@ -37,8 +36,9 @@
         <div>
           <h3>Башня</h3>
           <div id="drop-tower" class="drop-tower">
-            <ul id="drop-stack" class="drop-stack" aria-label="Поставленные слова"></ul>
-            <button type="button" id="drop-target" class="drop-target">Поставить сюда</button>
+            <button type="button" id="drop-target" aria-label="Поставить сюда">
+              <canvas id="drop-stack"></canvas>
+            </button>
             <span id="drop-width" aria-live="polite"></span>
           </div>
         </div>

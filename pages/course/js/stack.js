@@ -24,11 +24,10 @@
   };
   const colors = ["#81ac9b", "#86a7c3", "#ac9ec7", "#c99ba8", "#c9ad84"];
   const round = document.getElementById("stack-round");
-  const world = document.getElementById("stack-world");
-  const layerBox = document.getElementById("stack-layers");
+  const canvas = document.getElementById("stack-world");
+  const ctx = canvas.getContext("2d");
   const excerpt = document.getElementById("stack-text");
   const progress = document.getElementById("stack-progress");
-  const currentWord = document.getElementById("stack-word");
   const placeButton = document.getElementById("stack-place");
   const skipButton = document.getElementById("stack-skip");
   const slowButton = document.getElementById("stack-slow");
@@ -96,80 +95,145 @@
     updateHud();
   }
 
-  function makeBlock(layer, level) {
-    const block = document.createElement("div");
-    block.className = "stack-platform";
-    block.style.left = layer.left + "%";
-    block.style.width = layer.width + "%";
-    block.style.bottom = level * 29 + "px";
-    block.style.backgroundColor = layer.color;
-    const label = document.createElement("span");
-    label.textContent = layer.word;
-    block.appendChild(label);
-    return block;
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const tilt = 0.24;
+  let unit, height, depth, airGap, topLimit;
+  let landedAt = null;
+  let falling = [];
+
+  function resizeScene() {
+    const scale = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    canvas.width = Math.round(w * scale);
+    canvas.height = Math.round(h * scale);
+    unit = Math.min(470, w - 42) / 100;
+    height = w < 400 ? 25 : 30;
+    depth = w < 400 ? 17 : 24;
+    airGap = depth + 10;
+    topLimit = unit * 50 * tilt + height + airGap + depth + 33;
+    ctx.setTransform(scale, scale * tilt, 0, scale, (w - depth) * scale / 2, 0);
+    ctx.font = "bold " + (w < 400 ? 13 : 14) + "px Tahoma, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    if (layers.length) drawScene();
   }
 
-  function fitLayerLabels() {
-    currentWord.hidden = true;
-    for (const label of layerBox.querySelectorAll(".stack-platform span")) {
-      const overflows = label.scrollWidth > label.clientWidth;
-      label.style.visibility = overflows ? "hidden" : "";
-      if (overflows && label.parentElement.classList.contains("stack-moving")) {
-        currentWord.hidden = false;
-        currentWord.style.setProperty("--tag-half", currentWord.offsetWidth / 2 + "px");
-      }
+  function surface(x, y, width, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + depth, y - depth);
+    ctx.lineTo(x + width + depth, y - depth);
+    ctx.lineTo(x + width, y);
+    ctx.fill();
+  }
+
+  function drawBlock(block, y) {
+    const x = (block.left - 50) * unit;
+    const width = block.width * unit;
+    const right = x + width;
+    ctx.fillStyle = block.color;
+    ctx.fillRect(x, y, width, height);
+    ctx.fillStyle = "#18253236";
+    ctx.fillRect(x, y + height - 1, width, 1);
+    surface(x, y, width, block.color);
+    surface(x, y, width, "#ffffff42");
+    ctx.beginPath();
+    ctx.moveTo(right, y);
+    ctx.lineTo(right + depth, y - depth);
+    ctx.lineTo(right + depth, y + height - depth);
+    ctx.lineTo(right, y + height);
+    ctx.fillStyle = block.color;
+    ctx.fill();
+    ctx.fillStyle = "#13283745";
+    ctx.fill();
+
+    const labelWidth = ctx.measureText(block.word).width + 8;
+    ctx.fillStyle = "#102630";
+    if (labelWidth <= width) {
+      ctx.fillText(block.word, x + width / 2, y + height / 2);
+    } else if (block === moving) {
+      const bound = (canvas.clientWidth - labelWidth) / 2 - 5;
+      const center = Math.max(-bound, Math.min(bound, x + (width + depth) / 2));
+      ctx.save();
+      ctx.translate(center, y - depth - 13 - tilt * width / 2);
+      ctx.transform(1, -tilt, 0, 1, 0, 0);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(-labelWidth / 2, -11, labelWidth, 22);
+      ctx.fillStyle = "#102630";
+      ctx.fillText(block.word, 0, 0);
+      ctx.restore();
     }
-  }
-
-  function movePlatform() {
-    moving.element.style.left = moving.left + "%";
-    currentWord.style.setProperty("--word-center", (moving.left + moving.width / 2) + "%");
   }
 
   function drawScene() {
-    layerBox.replaceChildren();
-    const top = Math.min(layers.length, 5);
-    const shift = layers.length - top;
-    for (let i = 0; i < layers.length; i++) {
-      layerBox.appendChild(makeBlock(layers[i], i - shift));
-    }
+    const now = performance.now();
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    ctx.clearRect(-w, -h, w * 2, h * 3);
+    const top = layers[layers.length - 1];
+    const topY = h * .76 - layers.length * height;
+    const base = Math.max(topLimit, topY);
+    const t = landedAt === null ? 1 : Math.min(1, (now - landedAt) / 160);
+    if (t === 1) landedAt = null;
+    const lift = (1 - t * t) * airGap;
+    const previousY = Math.max(topLimit, topY + height) - height;
+    const y = previousY + (base - previousY) * t;
+
+    layers.forEach((block, i) => {
+      const level = layers.length - 1 - i;
+      drawBlock(block, y + level * height - (level === 0 ? lift : 0));
+    });
+
     if (moving) {
-      moving.element = makeBlock(moving, top);
-      moving.element.classList.add("stack-moving");
-      layerBox.appendChild(moving.element);
-      currentWord.style.setProperty("--word-floor", (top * 29 + 76) + "px");
-      movePlatform();
+      const left = Math.max(top.left, moving.left);
+      const right = Math.min(top.left + top.width, moving.left + moving.width);
+      if (right > left) surface((left - 50) * unit, y - lift, (right - left) * unit, "#11233750");
+      ctx.globalAlpha = Math.max(0, 3 * t - 2);
+      drawBlock(moving, base - height - airGap);
+      ctx.globalAlpha = 1;
     }
-    fitLayerLabels();
+
+    falling = falling.filter(piece => now - piece.time < 650);
+    for (const piece of falling) {
+      const age = (now - piece.time) / 650;
+      const center = (piece.left + piece.width / 2 - 50) * unit;
+      ctx.save();
+      ctx.translate(center + piece.side * 110 * age, y - height - airGap + age * age * (h + 200));
+      ctx.rotate(piece.side * age * 1.15);
+      ctx.translate(-center, 0);
+      drawBlock(piece, 0);
+      ctx.restore();
+    }
   }
 
   function dropBlock() {
-    const piece = moving.element;
-    piece.className = "stack-platform stack-falling";
-    piece.onanimationend = function () { piece.remove(); };
-    world.appendChild(piece);
+    if (still) return;
+    const top = layers[layers.length - 1];
+    const side = moving.left + moving.width / 2 < top.left + top.width / 2 ? -1 : 1;
+    falling.push({ ...moving, side, time: performance.now() });
   }
 
   function animate(time) {
-    if (!moving) return;
     const seconds = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 0;
+    lastTime = time;
     if (slowUntil && time >= slowUntil) {
       slowUntil = 0;
       updateHud();
     }
-    let speed = (difficulty[chapter].speed + wordIndex * 0.25) * settings.stackSpeed;
-    if (slowUntil) speed *= 0.45;
-    const edge = 100 - moving.width;
-    lastTime = time;
-    if (heldBy !== null) {
+    if (moving && heldBy !== null) {
+      let speed = (difficulty[chapter].speed + wordIndex * 0.25) * settings.stackSpeed;
+      if (slowUntil) speed *= 0.45;
+      const edge = 100 - moving.width;
       moving.left += moving.direction * speed * seconds;
       if (moving.left >= edge || moving.left <= 0) {
         moving.left = Math.max(0, Math.min(edge, moving.left));
         moving.direction = moving.left === 0 ? 1 : -1;
       }
-      movePlatform();
     }
-    frame = requestAnimationFrame(animate);
+    if (heldBy !== null || landedAt !== null || falling.length) drawScene();
+    if (moving || landedAt !== null || falling.length) frame = requestAnimationFrame(animate);
   }
 
   function prepareBlocks() {
@@ -213,18 +277,16 @@
       color: colors[wordIndex % colors.length]
     };
     sizes.textContent = "Ширина блока " + moving.width + " · опоры " + layers[layers.length - 1].width;
-    currentWord.textContent = moving.word;
+    canvas.setAttribute("aria-label", "Текущий блок: " + moving.word + ". " + sizes.textContent);
     drawScene();
     updateHud();
   }
 
   function stopMotion() {
     cancelHold();
-    cancelAnimationFrame(frame);
-    frame = 0;
     moving = null;
     sizes.textContent = "";
-    currentWord.hidden = true;
+    canvas.setAttribute("aria-label", "Собрано слов: " + wordIndex);
     placeButton.disabled = true;
     skipButton.disabled = true;
     slowUntil = 0;
@@ -270,35 +332,6 @@
     }
   }
 
-  const landing = document.getElementById("stack-landing");
-
-  function drawLanding(top) {
-    landing.hidden = false;
-    const ctx = landing.getContext("2d");
-    ctx.clearRect(0, 0, landing.width, landing.height);
-    ctx.fillStyle = "#344951";
-    ctx.font = "bold 22px Tahoma, sans-serif";
-    ctx.fillText("Последний ход", 16, 29);
-
-    const scale = (landing.width - 32) / 100;
-    const x = 16 + moving.left * scale;
-    const left = 16 + top.left * scale;
-    const right = left + top.width * scale;
-    const end = x + moving.width * scale;
-    ctx.fillStyle = "#526584";
-    ctx.fillRect(left, 61, right - left, 16);
-    ctx.fillStyle = "#b63e27";
-    ctx.fillRect(x, 41, end - x, 16);
-    const overlap = Math.min(end, right) - Math.max(x, left);
-    if (overlap > 0) {
-      ctx.fillStyle = "#348063";
-      ctx.fillRect(Math.max(x, left), 41, overlap, 16);
-    }
-    ctx.fillStyle = "#fff";
-    ctx.fillRect((left + right) / 2 - 1, 61, 2, 16);
-    ctx.fillRect((x + end) / 2 - 1, 41, 2, 16);
-  }
-
   function place() {
     if (!moving) return;
     const top = layers[layers.length - 1];
@@ -306,7 +339,6 @@
       loseLife("Лишнее слово.");
       return;
     }
-    drawLanding(top);
     if (moving.width >= top.width) {
       loseLife("Блок слишком широкий. Такой блок нужно пропускать.");
       return;
@@ -328,6 +360,7 @@
 
     const error = Math.abs(offset - gap / 2);
     const perfect = error <= difficulty[chapter].tolerance;
+    if (!still) landedAt = performance.now();
     layers.push({
       left: moving.left,
       width: moving.width,
@@ -355,7 +388,6 @@
   function skip() {
     if (!moving) return;
     cancelHold();
-    landing.hidden = true;
     message.textContent = "Блок пропущен.";
     dropBlock();
     deal(false);
@@ -370,11 +402,12 @@
   }
 
   function start() {
-    landing.hidden = true;
     if (!towerScore.isActive()) return;
     cancelAnimationFrame(frame);
     clearTimeout(nextTimer);
     cancelHold();
+    falling = [];
+    landedAt = null;
     story = chapters[chapter];
     choices = prepareBlocks();
     wideAt = 1 + Math.floor(Math.random() * 2);
@@ -407,7 +440,6 @@
 
   function hold(source) {
     if (!moving || heldBy !== null) return false;
-    landing.hidden = true;
     heldBy = source;
     placeButton.classList.add("stack-held");
     return true;
@@ -476,7 +508,8 @@
     if (document.hidden) cancelHold();
   });
 
-  new ResizeObserver(fitLayerLabels).observe(world);
+  resizeScene();
+  new ResizeObserver(resizeScene).observe(canvas);
   const session = towerScore.enter("stack", {
     stop: stopGame,
     pause: cancelHold,

@@ -6,9 +6,9 @@
     <title>Поймай строку — Башня-болтушка</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="css/modes.css?v=course20">
-    <link rel="stylesheet" href="css/stack.css?v=course21">
+    <link rel="stylesheet" href="css/stack.css?v=course22">
     <script src="js/score.js?v=course20" defer></script>
-    <script src="js/stack.js?v=course21" defer></script>
+    <script src="js/stack.js?v=course22" defer></script>
   </head>
   <body data-mode="stack">
     <main class="container">
@@ -31,13 +31,9 @@
           <p id="stack-text" class="stack-text" aria-label="Фраза раунда"></p>
           <p id="stack-progress" class="stack-progress"></p>
           <div class="stack-scene">
-            <canvas id="stack-landing" width="320" height="90" hidden aria-hidden="true"></canvas>
             <p id="stack-sizes"></p>
             <p id="stack-event" class="stack-event" hidden>Замедление</p>
-            <div id="stack-world" class="stack-world">
-              <div id="stack-layers" class="stack-layers" aria-hidden="true"></div>
-              <p id="stack-word" class="stack-word-tag"></p>
-            </div>
+            <canvas id="stack-world" role="img" aria-label="Башня из слов"></canvas>
           </div>
           <div class="stack-controls">
             <button type="button" id="stack-place">Удерживать<span> пробел</span></button>
