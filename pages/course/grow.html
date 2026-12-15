@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Построй ярус — Башня-болтушка</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="css/modes.css?v=course16">
-  <link rel="stylesheet" href="css/grow.css?v=course16">
-  <script src="js/score.js?v=course16" defer></script>
-  <script src="js/grow.js?v=course16" defer></script>
+  <link rel="stylesheet" href="css/modes.css?v=course20">
+  <link rel="stylesheet" href="css/grow.css?v=course20">
+  <script src="js/score.js?v=course20" defer></script>
+  <script src="js/grow.js?v=course20" defer></script>
 </head>
 <body data-mode="grow">
   <main class="container">
@@ -36,7 +36,14 @@
         <p id="grow-sentence" class="grow-sentence"></p>
         <button id="grow-reset" type="button">Другой вариант</button>
       </div>
-      <div id="grow-board" class="grow-board" tabindex="-1"></div>
+      <div class="grow-map">
+        <div id="grow-board" class="grow-board" tabindex="-1"></div>
+        <canvas id="grow-guide" aria-hidden="true" hidden></canvas>
+        <div id="grow-alert" hidden>
+          <strong role="alert"></strong>
+          <button type="button" aria-label="Закрыть подсказку">×</button>
+        </div>
+      </div>
       <div class="grow-panel">
         <p id="grow-hint" class="grow-hint" role="status"></p>
         <div class="grow-actions">

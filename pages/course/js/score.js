@@ -28,6 +28,7 @@ const towerScore = (function () {
   let clock;
   let quitButton;
   let dialog;
+  let demoStarted = 0;
   let countFrame = 0;
   let covered = [];
 
@@ -147,7 +148,19 @@ const towerScore = (function () {
   }
 
   function updateTotal() {
-    totalLine.textContent = preview ? "Просмотр · Все уровни открыты · Без записи в рейтинг" :
+    if (preview) {
+      if (totalLine.childElementCount) return;
+      totalLine.textContent = "Просмотр · Все уровни открыты · Без записи в рейтинг";
+      if (!section) return;
+      totalLine.classList.add("preview-tools");
+      const demo = document.createElement("button");
+      demo.type = "button";
+      demo.textContent = "Проиграть анимацию победы";
+      demo.onclick = previewVictory;
+      totalLine.appendChild(demo);
+      return;
+    }
+    totalLine.textContent =
       data.run ? data.run.name + " · Общий счёт: " + sum(currentScores()) + " / 900" : "";
     totalLine.hidden = !preview && (!data.run || Boolean(document.getElementById("player-form")));
   }
@@ -303,7 +316,7 @@ const towerScore = (function () {
       return null;
     }
     ticker = setInterval(function () {
-      if (!updateClock()) endLevel("time");
+      if (!demoStarted && !updateClock()) endLevel("time");
     }, 200);
     return { round: attempt.scores.length, seed: attempt.seed, variants: attempt.variants };
   }
@@ -353,7 +366,7 @@ const towerScore = (function () {
   }
 
   function fireworks() {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!demoStarted && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const canvas = document.createElement("canvas");
     canvas.className = "game-fireworks";
     canvas.setAttribute("aria-hidden", "true");
@@ -514,7 +527,15 @@ const towerScore = (function () {
     host.appendChild(panel);
     panel.addEventListener("close", function () {
       if (panel.open) return;
-      cancelAnimationFrame(countFrame);
+      if (demoStarted) {
+        data.run.attempt.deadline += Date.now() - demoStarted;
+        demoStarted = 0;
+        panel.querySelector(".game-score-number").hidden = false;
+        panel.classList.remove("game-demo");
+        totalLine.querySelector("button").blur();
+      } else {
+        cancelAnimationFrame(countFrame);
+      }
       panel.querySelector(".game-fireworks")?.remove();
       for (const child of covered) child.inert = false;
       covered = [];
@@ -554,6 +575,24 @@ const towerScore = (function () {
     }
     save();
     location.href = run.done ? "scores.html" : currentLevel().file;
+  }
+
+  function previewVictory() {
+    if (!preview || isOpen() || demoStarted) return;
+    hooks.pause?.();
+    demoStarted = Date.now();
+    if (!dialog) dialog = makeDialog(section);
+    dialog.classList.add("game-demo");
+    dialog.querySelector("h2").textContent = "Победа!";
+    dialog.querySelector(".game-score-number").hidden = true;
+    dialog.querySelector(".game-score-note").textContent =
+      "«" + currentLevel().title + "» — три раунда и не менее " + currentLevel().pass + " очков.";
+    dialog.querySelector(".game-score-next").hidden = true;
+    dialog.querySelector(".score-leave").hidden = true;
+    const close = dialog.querySelector("button");
+    close.textContent = "Закрыть";
+    close.onclick = () => dialog.close();
+    showResult(section, true);
   }
 
   function transition(mode) {

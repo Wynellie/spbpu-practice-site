@@ -418,7 +418,7 @@
   };
   nextButton.onclick = advance;
   document.addEventListener("keydown", function (event) {
-    if (!moving || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!moving || towerScore.isOpen() || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.code === "Space" && (event.target === placeButton || !event.target.closest("a, button"))) {
       event.preventDefault();
       if (!event.repeat) hold("space");
@@ -446,6 +446,7 @@
   new ResizeObserver(fitLayerLabels).observe(world);
   const session = towerScore.enter("stack", {
     stop: stopGame,
+    pause: cancelHold,
     current: () => activeRound ? { round: chapter, points: roundPoints() } : null
   });
   if (session) {

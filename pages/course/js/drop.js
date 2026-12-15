@@ -245,6 +245,10 @@ function launch(piece, scatter = false) {
 
 function animateRain(time) {
   if (!towerScore.isActive()) return;
+  if (towerScore.isOpen()) {
+    rainFrame = requestAnimationFrame(animateRain);
+    return;
+  }
   const seconds = rainTime ? Math.min((time - rainTime) / 1000, 0.05) : 0;
   rainTime = time;
   for (const piece of falling) {
@@ -376,6 +380,7 @@ nextButton.onclick = function () {
 };
 const session = towerScore.enter("drop", {
   stop: stopGame,
+  pause: clearDrag,
   current: () => roundDone ? null : { round, points: roundPoints() }
 });
 if (session) {
