@@ -270,6 +270,35 @@
     }
   }
 
+  const landing = document.getElementById("stack-landing");
+
+  function drawLanding(top) {
+    landing.hidden = false;
+    const ctx = landing.getContext("2d");
+    ctx.clearRect(0, 0, landing.width, landing.height);
+    ctx.fillStyle = "#344951";
+    ctx.font = "bold 22px Tahoma, sans-serif";
+    ctx.fillText("Последний ход", 16, 29);
+
+    const scale = (landing.width - 32) / 100;
+    const x = 16 + moving.left * scale;
+    const left = 16 + top.left * scale;
+    const right = left + top.width * scale;
+    const end = x + moving.width * scale;
+    ctx.fillStyle = "#526584";
+    ctx.fillRect(left, 61, right - left, 16);
+    ctx.fillStyle = "#b63e27";
+    ctx.fillRect(x, 41, end - x, 16);
+    const overlap = Math.min(end, right) - Math.max(x, left);
+    if (overlap > 0) {
+      ctx.fillStyle = "#348063";
+      ctx.fillRect(Math.max(x, left), 41, overlap, 16);
+    }
+    ctx.fillStyle = "#fff";
+    ctx.fillRect((left + right) / 2 - 1, 61, 2, 16);
+    ctx.fillRect((x + end) / 2 - 1, 41, 2, 16);
+  }
+
   function place() {
     if (!moving) return;
     const top = layers[layers.length - 1];
@@ -277,6 +306,7 @@
       loseLife("Лишнее слово.");
       return;
     }
+    drawLanding(top);
     if (moving.width >= top.width) {
       loseLife("Блок слишком широкий. Такой блок нужно пропускать.");
       return;
@@ -325,6 +355,7 @@
   function skip() {
     if (!moving) return;
     cancelHold();
+    landing.hidden = true;
     message.textContent = "Блок пропущен.";
     dropBlock();
     deal(false);
@@ -339,6 +370,7 @@
   }
 
   function start() {
+    landing.hidden = true;
     if (!towerScore.isActive()) return;
     cancelAnimationFrame(frame);
     clearTimeout(nextTimer);
@@ -375,6 +407,7 @@
 
   function hold(source) {
     if (!moving || heldBy !== null) return false;
+    landing.hidden = true;
     heldBy = source;
     placeButton.classList.add("stack-held");
     return true;

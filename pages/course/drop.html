@@ -6,9 +6,9 @@
   <title>Словопад — Башня-болтушка</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/modes.css?v=course20">
-  <link rel="stylesheet" href="css/drop.css?v=course16">
+  <link rel="stylesheet" href="css/drop.css?v=course21">
   <script src="js/score.js?v=course20" defer></script>
-  <script src="js/drop.js?v=course20" defer></script>
+  <script src="js/drop.js?v=course21" defer></script>
 </head>
 <body data-mode="drop">
   <main class="container">
@@ -29,6 +29,7 @@
       <p>Перетащи на башню блок с выделенным словом. Чем шире подходящий блок, тем больше очков.</p>
       <p id="drop-sentence" class="drop-sentence"></p>
       <div class="drop-layout">
+        <canvas id="drop-trail" hidden aria-hidden="true"></canvas>
         <div>
           <h3>Падающие слова</h3>
           <div id="drop-rain" class="drop-rain" aria-label="Падающие слова"></div>

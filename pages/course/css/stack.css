@@ -134,6 +134,17 @@
   to { transform: translateY(450px) rotate(12deg); }
 }
 
+#stack-landing {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: min(160px, 52%);
+  background: #fafcfb;
+  border: 1px solid #c6d3d5;
+  border-radius: 3px;
+  pointer-events: none;
+}
+
 #stack-sizes {
   position: absolute;
   bottom: 7px;

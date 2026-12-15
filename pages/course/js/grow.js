@@ -173,36 +173,26 @@ warning.querySelector("button").onclick = function () {
 };
 new ResizeObserver(drawGuide).observe(board);
 
-function checkSupport(tiers, active) {
-  let left = foundation[1];
-  let right = foundation[0];
-  let minWidth = 0;
-  let cost = 0;
-  for (let i = tiers.length - 1; i > active; i--) {
-    const { seed, pins } = tiers[i];
-    left = Math.min(left, seed[0], pins[0]);
-    right = Math.max(right, seed[1], pins[1]);
-    minWidth = Math.max(minWidth + 1, right - left + 1);
-    cost += minWidth - width(seed);
+function explainSupport(required, active) {
+  for (let i = 0; i < active; i++) {
+    const lower = placed[i];
+    const outside = required.filter(col => !covers(lower, col));
+    const needed = width(required) + active - i;
+    if (!outside.length && width(lower) >= needed) continue;
 
-    if (cost > stock) {
-      warn("На верхние ярусы не хватит клеток. Отмени лишние ходы клавишей Backspace.", active, active, draft);
-      return false;
-    }
-    const outside = [left, right].filter(col => !covers(draft, col));
-    if (outside.length) {
-      const help = stock > cost ? "Расширь жёлтый ряд." : "Отмени лишний ход клавишей Backspace.";
-      warn("Верхний ярус останется без опоры. " + help, i, active, outside);
-      return false;
-    }
+    const steps = 1 + moveHistory.filter(move => move.stage > i).length;
+    const target = (i + 1) + "-й ярус";
+    const text = outside.length
+      ? "Не хватает опоры. Расширь " + target + " до " + (outside.length === 1 ? "клетки " : "клеток ") + outside.join(" и ") + "."
+      : "Ярусы должны сужаться. Расширь " + target + ".";
+    warn(text + " Назад — Backspace × " + steps + ".", active, i, outside.length ? outside : lower);
+    return;
   }
 
-  if (minWidth >= width(draft)) {
-    const help = stock > cost ? "Расширь текущий ярус." : "Верни клетку клавишей Backspace.";
-    warn("Башня должна сужаться кверху. " + help, active, active, draft);
-    return false;
-  }
-  return true;
+  const support = placed[active - 1] || foundation;
+  const extra = draft.filter(col => !covers(support, col));
+  const text = extra.length ? "Блок выступает за край опоры." : "Ярусы одинаковой ширины.";
+  warn(text + " Отмени лишние ходы клавишей Backspace.", active, active - 1, extra.length ? extra : support);
 }
 
 function mirror(plan) {
@@ -269,19 +259,13 @@ function showHint(tiers, active) {
     return;
   }
   const pins = tiers[active].pins;
-  const support = placed[active - 1] || foundation;
-  const required = [Math.min(draft[0], ...pins), Math.max(draft[1], ...pins)];
   const covered = pins.every(pin => covers(draft, pin));
-  hint.parentElement.classList.toggle("pins-covered", covered && supportFits(draft, support));
-  if (!supportFits(required, support)) {
-    hint.textContent = "Ярусу не хватает опоры. Нажми Backspace, чтобы отменить ход.";
-  } else if (width(required) - width(draft) > stock) {
-    hint.textContent = "Не хватает клеток. Нажми Backspace, чтобы вернуть их в запас.";
-  } else if (!covered) {
+  hint.parentElement.classList.toggle("pins-covered", covered);
+  if (!covered) {
     hint.textContent = "Закрой обе точки в жёлтом ряду. Одно нажатие ← или → добавляет клетку.";
   } else {
     hint.textContent = active < tiers.length - 1
-      ? "Точки закрыты. Enter — проверить опору для верхних ярусов и поставить блок."
+      ? "Точки закрыты. Enter — поставить ярус. Каждый ярус должен быть у́же нижнего."
       : "Точки закрыты. Нажми Enter, чтобы завершить башню.";
   }
 }
@@ -328,7 +312,8 @@ function draw() {
   scoreText.textContent = "Очки: " + roundPoints() + " из 100 · штраф: " + penalties;
   showHint(plan.tiers, active);
   const playable = canPlayRound();
-  growLeft.disabled = growRight.disabled = !playable || stock === 0;
+  growLeft.disabled = !playable || stock === 0 || draft[0] === foundation[0];
+  growRight.disabled = !playable || stock === 0 || draft[1] === foundation[1];
   placeButton.disabled = resetButton.disabled = !playable;
   undoButton.disabled = !playable || moveHistory.length === 0;
   actions.hidden = done;
@@ -340,30 +325,10 @@ function saveMove() {
 }
 
 function grow(side) {
-  if (!canPlayRound() || stock === 0) return;
-  const active = placed.length;
-  const support = placed[active - 1] || foundation;
-  const enlarged = draft.slice();
-  if (side === "left") enlarged[0]--;
-  else enlarged[1]++;
-
-  if (!supportFits(enlarged, support)) {
-    const edge = side === "left" ? enlarged[0] : enlarged[1];
-    if (!covers(support, edge)) {
-      const col = side === "left" ? draft[0] : draft[1];
-      if (!covers(foundation, edge)) {
-        warn("Это край поля. Дальше расширять ярус нельзя.", active, active, [col]);
-      } else {
-        warn("Здесь нет опоры. Блок не должен выступать за край нижнего яруса.", active, active - 1, [edge]);
-      }
-    } else {
-      warn("Ярусы совпадут по ширине. Верхний должен быть хотя бы на клетку у́же.", active, active - 1, support);
-    }
-    return;
-  }
-
+  if (!canPlayRound() || (side === "left" ? growLeft.disabled : growRight.disabled)) return;
   saveMove();
-  draft = enlarged;
+  if (side === "left") draft[0]--;
+  else draft[1]++;
   stock--;
   statusLine.textContent = "Ширина текущего яруса: " + width(draft) + " кл.";
   draw();
@@ -376,20 +341,21 @@ function place() {
   const tier = plan.tiers[active];
   const support = placed[active - 1] || foundation;
 
+  const required = [Math.min(tier.seed[0], tier.pins[0]), Math.max(tier.seed[1], tier.pins[1])];
+  if (!supportFits(draft, support) || !supportFits(required, support)) {
+    addPenalty(4 + planIndex, "Ярус не помещается на опоре.");
+    explainSupport(required, active);
+    return;
+  }
   const missing = tier.pins.filter(pin => !covers(draft, pin));
   if (missing.length) {
     addPenalty(4 + planIndex, "Сначала накрой обе точки текущего ряда.");
-    const text = missing.length > stock ? "Не хватает клеток. Верни лишние в запас клавишей Backspace."
+    const needed = Math.max(0, draft[0] - tier.pins[0]) + Math.max(0, tier.pins[1] - draft[1]);
+    const text = needed > stock ? "Не хватает клеток. Верни лишние в запас клавишей Backspace."
       : "Остались открытые точки. Закрой их блоком в жёлтом ряду.";
     warn(text, active, active, missing);
     return;
   }
-  if (!supportFits(draft, support)) {
-    addPenalty(4 + planIndex, "Ярус не помещается на опоре. Отмени ход клавишей Backspace.");
-    warn("Проверь ширину и края опоры. Backspace — отменить ход.", active, active - 1, draft);
-    return;
-  }
-  if (!checkSupport(plan.tiers, active)) return;
 
   saveMove();
   placed.push(draft);

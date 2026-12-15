@@ -77,6 +77,41 @@ function overTower(x, y) {
   return x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom;
 }
 
+const trail = document.getElementById("drop-trail");
+
+function drawTrail(event) {
+  const box = trail.parentElement.getBoundingClientRect();
+  const ctx = trail.getContext("2d");
+  if (trail.hidden) {
+    trail.hidden = false;
+    const scale = window.devicePixelRatio || 1;
+    trail.width = Math.round(box.width * scale);
+    trail.height = Math.round(box.height * scale);
+    ctx.scale(scale, scale);
+    const x = drag.x - box.left;
+    const y = drag.y - box.top;
+    ctx.fillStyle = "#305c4b";
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.setLineDash([6, 5]);
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#305c4b";
+    drag.trailX = x;
+    drag.trailY = y;
+  }
+  const x = event.clientX - box.left;
+  const y = event.clientY - box.top;
+  ctx.beginPath();
+  ctx.moveTo(drag.trailX, drag.trailY);
+  ctx.lineTo(x, y);
+  ctx.stroke();
+  ctx.lineDashOffset += Math.hypot(x - drag.trailX, y - drag.trailY);
+  drag.trailX = x;
+  drag.trailY = y;
+}
+
 function move(event) {
   if (!drag || drag.id !== event.pointerId) return;
   if (!drag.ghost) {
@@ -88,6 +123,7 @@ function move(event) {
     drag.button.classList.add("drop-held");
     document.body.appendChild(drag.ghost);
   }
+  drawTrail(event);
   drag.ghost.style.left = event.clientX - drag.offsetX + "px";
   drag.ghost.style.top = event.clientY - drag.offsetY + "px";
   tower.classList.toggle("drop-over", overTower(event.clientX, event.clientY));
@@ -96,6 +132,7 @@ function move(event) {
 function clearDrag() {
   if (!drag) return;
   if (drag.ghost) {
+    trail.hidden = true;
     drag.ghost.remove();
     const piece = falling.find(item => item.tile === drag.button);
     if (piece && !still) sendUp(piece);
